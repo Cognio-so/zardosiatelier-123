@@ -14,8 +14,8 @@ const secret = () => process.env.DATA_ENCRYPTION_KEY ?? "";
 
 function remoteToken() {
   const token = process.env.BLOB_READ_WRITE_TOKEN ?? "";
-  // Same store exclusion the site already applied.
-  return hasBlobToken(token) && !token.includes("qV36Vnv5PUQwivTc") ? token : "";
+  // Everything written here is encrypted, so the site's Blob store can hold it.
+  return hasBlobToken(token) ? token : "";
 }
 
 function localPath(name: string) {

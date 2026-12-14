@@ -41,15 +41,12 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const result = await getSitemapPostsInternal();
-        if (result.status === "unavailable" || result.status === "unconfigured") {
-          return new Response("Sitemap temporarily unavailable", {
-            status: 503,
-            headers: { "cache-control": "no-store" },
-          });
-        }
+        // Without the blog CMS, still list the site's own pages.
+        const blogDown = result.status === "unavailable" || result.status === "unconfigured";
+        const posts = "posts" in result ? result.posts : [];
         const urls = [
           ...staticPaths.map((path) => ({ loc: `${SITE}${path}`, lastmod: undefined })),
-          ...result.posts.map((post) => ({
+          ...posts.map((post) => ({
             loc: `${SITE}/blog/${post.slug}`,
             lastmod: post.updatedAt || post.publishedAt || undefined,
           })),
@@ -63,7 +60,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         return new Response(body, {
           headers: {
             "content-type": "application/xml; charset=utf-8",
-            "cache-control": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
+            "cache-control": blogDown
+              ? "no-store"
+              : "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
             "vercel-cache-tag": "cms:zardosiatelier",
           },
         });
