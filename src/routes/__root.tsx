@@ -139,7 +139,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         crossOrigin: "anonymous",
       },
     ],
-    scripts: analyticsScripts(),
+    scripts: [
+      // DataFast visitor analytics. It counts only on the domain below.
+      {
+        src: "https://datafa.st/js/script.js",
+        defer: true,
+        "data-website-id": "dfid_kVan9YgmuFk5zRDAHR9bE",
+        "data-domain": "www.zardosiatelier.com",
+      },
+      ...analyticsScripts(),
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,

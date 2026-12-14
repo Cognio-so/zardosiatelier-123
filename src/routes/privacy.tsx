@@ -28,7 +28,7 @@ export const Route = createFileRoute("/privacy")({
         ],
         [
           "Services that process it",
-          "Our website hosting and file storage, email delivery, spam protection (Google reCAPTCHA) and, where enabled, website analytics (Google Analytics).",
+          "Our website hosting and file storage, email delivery, spam protection (Google reCAPTCHA) and, where enabled, website analytics (DataFast and, where set up, Google Analytics).",
         ],
         [
           "Your choices",
