@@ -12,6 +12,10 @@ export function analyticsScripts() {
 }
 
 export function trackEvent(name: string, params: Record<string, string> = {}) {
-  const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  gtag?.("event", name, params);
+  const tools = window as unknown as {
+    gtag?: (...args: unknown[]) => void;
+    datafast?: (goal: string, params?: Record<string, string>) => void;
+  };
+  tools.gtag?.("event", name, params);
+  tools.datafast?.(name, params);
 }

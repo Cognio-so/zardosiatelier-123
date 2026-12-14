@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/admin-data";
+import { trackEvent } from "@/lib/analytics";
 
 function getWhatsappUrl(rawNumber?: string) {
   const digits = (rawNumber || "+91 88260 23527").replace(/\D/g, "");
@@ -27,6 +28,7 @@ export function FloatingWhatsApp() {
       <a
         href={href}
         target="_blank"
+        onClick={() => trackEvent("whatsapp_click")}
         rel="noopener noreferrer"
         aria-label="Connect with Zardosi Atelier on WhatsApp"
         className="group relative flex items-center gap-2.5 rounded-full bg-[#25D366] p-2.5 sm:px-4 sm:py-2.5 text-white shadow-[0_8px_24px_rgba(37,211,102,0.4)] transition-all duration-300 hover:scale-105 hover:bg-[#20ba5a] hover:shadow-[0_12px_32px_rgba(37,211,102,0.55)] focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2"
