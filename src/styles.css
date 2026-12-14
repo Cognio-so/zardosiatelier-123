@@ -3407,3 +3407,13 @@ textarea:focus-visible {
   background: #ad9367;
   color: #191917;
 }
+
+/* Phones: compact filter chips */
+@media (max-width: 640px) {
+  main [role="group"] button {
+    width: auto !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    letter-spacing: 0.1em !important;
+  }
+}

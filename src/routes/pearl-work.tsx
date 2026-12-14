@@ -91,7 +91,7 @@ function PearlWorkPage() {
   return (
     <PageShell>
       {/* Hero Banner */}
-      <section className="relative min-h-[50vh] overflow-hidden bg-[#16120e] flex items-center">
+      <section className="relative min-h-[50vh] overflow-hidden pt-20 bg-[#16120e] flex items-center">
         {/* Background Collage */}
         <div className="absolute inset-0 grid grid-cols-4 opacity-34 pointer-events-none">
           {[p01, p03, p05, p08].map((src, i) => (
@@ -127,7 +127,7 @@ function PearlWorkPage() {
             </p>
 
             {/* Stats */}
-            <div className="flex flex-wrap items-center justify-center gap-10 sm:gap-16 mb-8">
+            <div className="grid grid-cols-3 items-start gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-12 mb-8">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
                   <p className="font-serif text-3xl sm:text-4xl text-[#AD9367]">{s.value}</p>

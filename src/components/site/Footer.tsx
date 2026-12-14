@@ -14,8 +14,8 @@ const link = "text-ivory/80 hover:text-gold-soft";
 export function Footer() {
   return (
     <footer className="border-t border-gold/30 bg-ink text-ivory">
-      <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr_1fr] lg:px-10">
-        <div>
+      <div className="mx-auto grid max-w-[1180px] grid-cols-2 gap-x-6 gap-y-10 px-5 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr_1fr] lg:px-10">
+        <div className="col-span-2 md:col-span-1">
           <p className="font-serif text-2xl uppercase tracking-[0.2em]">Zardosi Atelier</p>
           <p className="mt-4 !text-[14px] leading-7 text-ivory/75">
             A luxury hand embroidery and embellishment atelier bringing together Indian heritage
@@ -40,7 +40,7 @@ export function Footer() {
             </ul>
           </nav>
         ))}
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <p className={heading}>Connect</p>
           <ul className="mt-4 space-y-2 text-[14px]">
             <li>

@@ -24,8 +24,8 @@ function createNonce() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-const label = "mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft";
-const control = "w-full border border-ink/25 bg-white px-3 py-3 text-[16px] focus:border-gold";
+const label = "mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft";
+const control = "w-full border border-ink/25 bg-white px-3 py-2.5 text-[16px] focus:border-gold";
 
 function Field({
   name,
@@ -33,15 +33,17 @@ function Field({
   type = "text",
   required,
   autoComplete,
+  className,
 }: {
   name: string;
   text: string;
   type?: string;
   required?: boolean;
   autoComplete?: string;
+  className?: string;
 }) {
   return (
-    <div>
+    <div className={className}>
       <label htmlFor={`enquiry-${name}`} className={label}>
         {text}
         {required ? " *" : ""}
@@ -148,13 +150,13 @@ export function EnquiryForm({ defaultType }: { defaultType?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Field name="name" text="Name" required autoComplete="name" />
       <Field name="brand" text="Brand" autoComplete="organization" />
       <Field name="email" text="Business email" type="email" required autoComplete="email" />
       <Field name="country" text="Country" required autoComplete="country-name" />
       <Field name="website" text="Website (optional)" autoComplete="url" />
-      <Field name="whatsapp" text="Phone / WhatsApp (optional)" type="tel" autoComplete="tel" />
+      <Field name="whatsapp" text="WhatsApp (optional)" type="tel" autoComplete="tel" />
       <div>
         <label htmlFor="enquiry-inquiryType" className={label}>
           Inquiry type *
@@ -188,21 +190,8 @@ export function EnquiryForm({ defaultType }: { defaultType?: string }) {
       <Field name="quantity" text="Estimated quantity" />
       <Field name="timeline" text="Timeline" />
       <div className="sm:col-span-2">
-        <label htmlFor="enquiry-brief" className={label}>
-          Project brief *
-        </label>
-        <textarea
-          id="enquiry-brief"
-          name="brief"
-          rows={6}
-          required
-          maxLength={4000}
-          className={control}
-        />
-      </div>
-      <div className="sm:col-span-2">
         <label htmlFor="enquiry-file" className={label}>
-          Artwork (optional)
+          Artwork (optional, up to 3 MB)
         </label>
         <input
           id="enquiry-file"
@@ -211,13 +200,25 @@ export function EnquiryForm({ defaultType }: { defaultType?: string }) {
           accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
           className={control}
         />
-        <p className="mt-2 !text-[13px] text-ink-soft">PDF, image or Word document, up to 3 MB.</p>
+      </div>
+      <div className="sm:col-span-2 lg:col-span-4">
+        <label htmlFor="enquiry-brief" className={label}>
+          Project brief *
+        </label>
+        <textarea
+          id="enquiry-brief"
+          name="brief"
+          rows={2}
+          required
+          maxLength={4000}
+          className={control}
+        />
       </div>
       {/* Spam trap: hidden from people, often filled in by bots. */}
       <div className="hidden" aria-hidden="true">
         <input name="company_fax" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <p className="!text-[13px] leading-6 text-ink-soft sm:col-span-2">
+      <p className="!text-[13px] leading-6 text-ink-soft sm:col-span-2 lg:col-span-2 lg:self-center">
         We use the details you send only to respond to your enquiry. See our{" "}
         <Link to="/privacy" className="underline">
           Privacy Policy
@@ -225,19 +226,19 @@ export function EnquiryForm({ defaultType }: { defaultType?: string }) {
         .
       </p>
       {error && (
-        <p role="alert" className="text-red-700 sm:col-span-2">
+        <p role="alert" className="text-red-700 sm:col-span-2 lg:col-span-4">
           {error}
         </p>
       )}
       {recaptchaEnabled && !ready && !error && (
-        <p className="!text-[13px] sm:col-span-2">
+        <p className="!text-[13px] sm:col-span-2 lg:col-span-4">
           {recaptchaError ?? "Loading security check..."}
         </p>
       )}
       <button
         type="submit"
         disabled={submitting}
-        className="border border-ink bg-ink px-8 py-4 text-[11px] font-bold uppercase tracking-[0.22em] text-ivory hover:bg-gold hover:text-ink disabled:opacity-60 sm:col-span-2"
+        className="border border-ink bg-ink px-8 py-4 text-[11px] font-bold uppercase tracking-[0.22em] text-ivory hover:bg-gold hover:text-ink disabled:opacity-60 sm:col-span-2 lg:col-span-2"
       >
         {submitting ? "Sending..." : "Start Your Project"}
       </button>

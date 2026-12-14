@@ -49,8 +49,8 @@ function ContactPage() {
         lead="Whether you are developing a new collection, exploring embroidery techniques or searching for a specialist craftsmanship partner, we would love to hear from you. Share your creative vision, product requirements or initial ideas with our team."
       />
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.7fr]">
-          <div className="space-y-7">
+        <div className="space-y-6 lg:-mt-10">
+          <div className="grid gap-6 border-b border-gold/50 pb-5 sm:grid-cols-3">
             <div>
               <p className="eyebrow">Email</p>
               <a href={`mailto:${email}`} className="mt-2 inline-block break-all underline">

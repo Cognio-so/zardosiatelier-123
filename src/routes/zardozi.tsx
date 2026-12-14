@@ -147,7 +147,7 @@ function ZardoziPage() {
   return (
     <PageShell>
       {/* ── Hero ── */}
-      <section className="relative min-h-[55vh] overflow-hidden bg-[#0d0a07] flex items-center">
+      <section className="relative min-h-[55vh] overflow-hidden pt-20 bg-[#0d0a07] flex items-center">
         {/* Background collage */}
         <div className="absolute inset-0 grid grid-cols-4 opacity-40 pointer-events-none">
           {[z08, z12, z17, z22].map((src, i) => (
@@ -188,7 +188,7 @@ function ZardoziPage() {
             </p>
 
             {/* Stats row */}
-            <div className="flex flex-wrap items-center justify-center gap-12 mb-10">
+            <div className="grid grid-cols-3 items-start gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-12 mb-10">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
                   <p className="font-serif text-4xl" style={{ color: "#AD9367" }}>{s.value}</p>

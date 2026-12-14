@@ -68,7 +68,7 @@ function SequinPage() {
       <section className="relative overflow-hidden bg-[#160f0b]" style={{ minHeight: "38vh" }}>
         <img src={sequin1} alt="Sequin embroidery hero" className="absolute inset-0 h-full w-full object-cover opacity-40" fetchPriority="high" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(22,15,11,0.5) 0%, rgba(22,15,11,0.85) 100%)" }} />
-        <div className="relative z-10 flex flex-col items-center justify-center px-6 py-20 text-center">
+        <div className="relative z-10 flex flex-col items-center justify-center px-6 pb-16 pt-28 text-center">
           <Reveal>
             <span className="inline-block text-[10px] font-bold uppercase tracking-[0.45em]" style={{ color: "#AD9367" }}>Embroidery Technique</span>
             <h1 className="mt-4 font-serif text-5xl leading-tight text-white sm:text-6xl lg:text-7xl">Sequin Work</h1>

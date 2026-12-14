@@ -126,7 +126,7 @@ function CrystalStonePage() {
   return (
     <PageShell>
       {/* ── Hero Banner ─────────────────────────── */}
-      <section className="relative min-h-[56vh] overflow-hidden flex items-center" style={{ backgroundColor: "#0D0B10" }}>
+      <section className="relative min-h-[56vh] overflow-hidden pt-20 flex items-center" style={{ backgroundColor: "#0D0B10" }}>
         {/* Background mosaic of crystal images */}
         <div className="absolute inset-0 grid grid-cols-5 opacity-[0.28] pointer-events-none">
           {[c01, c05, c09, c13, c17].map((src, i) => (
@@ -172,7 +172,7 @@ function CrystalStonePage() {
             </p>
 
             {/* Stats */}
-            <div className="flex flex-wrap items-center justify-center gap-10 sm:gap-16 mb-10">
+            <div className="grid grid-cols-3 items-start gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-12 mb-10">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
                   <p className="font-serif text-3xl sm:text-4xl text-[#AD9367]">{s.value}</p>

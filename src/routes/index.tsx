@@ -179,19 +179,26 @@ function HomePage() {
         <Buttons items={[{ label: "Explore Our Craftsmanship", href: "/craftsmanship" }]} onDark />
       </Section>
 
-      <Section
-        eyebrow="Atelier services"
-        title="Your Vision. Our Artistry."
-        lead="Exceptional designs deserve exceptional execution. We support creative teams through artwork interpretation, material selection, sampling, hand embroidery production and quality inspection. Selected product construction and finishing can be arranged according to project feasibility."
-      >
-        <Figure
-          className="mt-10 max-w-xl"
-          image={{
-            src: materials,
-            alt: "Metallic threads and beads beside embroidered net",
-            concept: true,
-          }}
-        />
+      <Section>
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <p className="eyebrow">Atelier services</p>
+            <h2 className="mt-3 text-balance font-serif">Your Vision. Our Artistry.</h2>
+            <p className="mt-5 leading-relaxed text-ink-soft">
+              Exceptional designs deserve exceptional execution. We support creative teams through
+              artwork interpretation, material selection, sampling, hand embroidery production and
+              quality inspection. Selected product construction and finishing can be arranged
+              according to project feasibility.
+            </p>
+          </div>
+          <Figure
+            image={{
+              src: materials,
+              alt: "Metallic threads and beads beside embroidered net",
+              concept: true,
+            }}
+          />
+        </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((service) => (
             <li key={service.id} className="border border-gold/50">

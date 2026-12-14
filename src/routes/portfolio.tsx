@@ -119,7 +119,7 @@ function PortfolioPage() {
             ))}
           </div>
           {isLoading ? (
-            <div className="columns-2 gap-3 sm:columns-2 lg:columns-3 xl:columns-4">
+            <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 xl:columns-4">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
@@ -136,7 +136,7 @@ function PortfolioPage() {
               </p>
             </div>
           ) : (
-            <div className="columns-2 gap-3 sm:columns-2 lg:columns-3 xl:columns-4">
+            <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 xl:columns-4">
               {shown.map((item, i) => (
                 <Reveal key={item.id} delay={(i % 3) * 100} className="mb-3 break-inside-avoid">
                   <PortfolioCard item={item} />
