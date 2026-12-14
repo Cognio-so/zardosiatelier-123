@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { sendEnquiryNotificationEmail } from "./email.server";
+import { requireAdmin } from "./admin-session.server";
+import type { EnquiryAttachment } from "./contact-types";
+import { LOGIN_HISTORY_KEY } from "./login-history.server";
+import { readAttachment, readPrivate, removeAttachment, writePrivate } from "./private-store.server";
 import { hasBlobToken, listBlobs, putBlob } from "./vercel-blob-rest";
 
-function getAdminPass() {
-  return process.env.ADMIN_PASSWORD ?? "palack@2026";
-}
 function getBlobToken() {
   return process.env.BLOB_READ_WRITE_TOKEN ?? "";
 }
@@ -18,7 +18,6 @@ const KEYS = {
   settings: "admin-data/settings.json",
   homepage: "admin-data/homepage.json",
   seo: "admin-data/seo.json",
-  loginHistory: "admin-data/login-history.json",
   adminUsers: "admin-data/admin-users.json",
 } as const;
 
@@ -33,6 +32,7 @@ export interface Enquiry {
   status: "new" | "read" | "resolved";
   createdAt: string;
   readAt?: string;
+  file?: EnquiryAttachment;
 }
 
 export interface SiteSettings {
@@ -155,65 +155,46 @@ async function writeBlob<T>(key: string, data: T): Promise<void> {
   }
 }
 
-function authCheck(password: string) {
-  if (password !== getAdminPass()) throw new Error("Unauthorized");
-}
-
 // ── ENQUIRIES ────────────────────────────────────────────────
 
-export const getEnquiries = createServerFn({ method: "GET" }).handler(async () =>
-  readBlob<Enquiry[]>(KEYS.enquiries, []),
-);
+export const getEnquiries = createServerFn({ method: "GET" }).handler(async () => {
+  requireAdmin();
+  return readPrivate<Enquiry[]>(KEYS.enquiries, []);
+});
 
-export const createEnquiry = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      name: z.string().min(1),
-      email: z.string().email(),
-      phone: z.string(),
-      message: z.string().min(1),
-    }),
-  )
+export const getEnquiryAttachment = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data }) => {
-    try {
-      const enquiries = await readBlob<Enquiry[]>(KEYS.enquiries, []);
-      const newEnquiry: Enquiry = {
-        id: `enq_${Date.now()}`,
-        ...data,
-        status: "new",
-        createdAt: new Date().toISOString(),
-      };
-      await writeBlob(KEYS.enquiries, [newEnquiry, ...enquiries]);
-      let notification: { sent: boolean; skipped: boolean; reason?: string };
-      try {
-        notification = await sendEnquiryNotificationEmail(newEnquiry);
-      } catch (error) {
-        console.error("enquiry notification email error:", error);
-        notification = {
-          sent: false,
-          skipped: false,
-          reason: error instanceof Error ? error.message : String(error),
-        };
-      }
-      return { success: true, enquiry: newEnquiry, notification };
-    } catch (err: any) {
-      console.error("createEnquiry error:", err);
-      return { success: false, error: err.message || String(err) };
-    }
+    requireAdmin();
+    const enquiries = await readPrivate<Enquiry[]>(KEYS.enquiries, []);
+    const file = enquiries.find((e) => e.id === data.id)?.file;
+    if (!file?.fileUrl) throw new Error("No stored file for this enquiry.");
+    const buffer = await readAttachment(file.fileUrl);
+    return { fileName: file.fileName, base64: buffer.toString("base64") };
   });
+
+async function deleteEnquiries(ids: string[]) {
+  const enquiries = await readPrivate<Enquiry[]>(KEYS.enquiries, []);
+  await writePrivate(
+    KEYS.enquiries,
+    enquiries.filter((e) => !ids.includes(e.id)),
+  );
+  for (const e of enquiries) {
+    if (ids.includes(e.id) && e.file?.fileUrl) await removeAttachment(e.file.fileUrl);
+  }
+}
 
 export const updateEnquiryStatus = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      password: z.string(),
       id: z.string(),
       status: z.enum(["new", "read", "resolved"]),
     }),
   )
   .handler(async ({ data }) => {
     try {
-      authCheck(data.password);
-      const enquiries = await readBlob<Enquiry[]>(KEYS.enquiries, []);
+      requireAdmin();
+      const enquiries = await readPrivate<Enquiry[]>(KEYS.enquiries, []);
       const updated = enquiries.map((e) =>
         e.id === data.id
           ? {
@@ -223,7 +204,7 @@ export const updateEnquiryStatus = createServerFn({ method: "POST" })
             }
           : e,
       );
-      await writeBlob(KEYS.enquiries, updated);
+      await writePrivate(KEYS.enquiries, updated);
       return { success: true };
     } catch (err: any) {
       console.error("updateEnquiryStatus error:", err);
@@ -232,35 +213,27 @@ export const updateEnquiryStatus = createServerFn({ method: "POST" })
   });
 
 export const deleteEnquiry = createServerFn({ method: "POST" })
-  .validator(z.object({ password: z.string(), id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ data }) => {
     try {
-      authCheck(data.password);
-      const enquiries = await readBlob<Enquiry[]>(KEYS.enquiries, []);
-      await writeBlob(
-        KEYS.enquiries,
-        enquiries.filter((e) => e.id !== data.id),
-      );
+      requireAdmin();
+      await deleteEnquiries([data.id]);
       return { success: true };
     } catch (err: any) {
-      console.error("deleteEnquiry error:", err);
+      console.error("deleteEnquiry failed");
       return { success: false, error: err.message || String(err) };
     }
   });
 
 export const bulkDeleteEnquiries = createServerFn({ method: "POST" })
-  .validator(z.object({ password: z.string(), ids: z.array(z.string()) }))
+  .validator(z.object({ ids: z.array(z.string()) }))
   .handler(async ({ data }) => {
     try {
-      authCheck(data.password);
-      const enquiries = await readBlob<Enquiry[]>(KEYS.enquiries, []);
-      await writeBlob(
-        KEYS.enquiries,
-        enquiries.filter((e) => !data.ids.includes(e.id)),
-      );
+      requireAdmin();
+      await deleteEnquiries(data.ids);
       return { success: true };
     } catch (err: any) {
-      console.error("bulkDeleteEnquiries error:", err);
+      console.error("bulkDeleteEnquiries failed");
       return { success: false, error: err.message || String(err) };
     }
   });
@@ -292,13 +265,12 @@ export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
 export const updateSettings = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      password: z.string(),
       settings: z.record(z.string(), z.any()),
     }),
   )
   .handler(async ({ data }) => {
     try {
-      authCheck(data.password);
+      requireAdmin();
       const current = await readBlob<SiteSettings>(KEYS.settings, defaultSettings);
       const merged = { ...current, ...(data.settings as Partial<SiteSettings>) };
       await writeBlob(KEYS.settings, merged);
@@ -352,14 +324,13 @@ export const getHomepageSections = createServerFn({ method: "GET" }).handler(asy
 export const updateHomepageSection = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      password: z.string(),
       section: z.string(),
       content: z.record(z.string(), z.any()),
     }),
   )
   .handler(async ({ data }) => {
     try {
-      authCheck(data.password);
+      requireAdmin();
       const sections = await readBlob<HomepageSection[]>(KEYS.homepage, defaultHomepage);
       const exists = sections.find((s) => s.section === data.section);
       const updated = exists
@@ -511,7 +482,6 @@ export const getSeoEntries = createServerFn({ method: "GET" }).handler(async () 
 export const updateSeoEntry = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      password: z.string(),
       id: z.string(),
       page: z.string(),
       metaTitle: z.string(),
@@ -523,10 +493,9 @@ export const updateSeoEntry = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     try {
-      authCheck(data.password);
+      requireAdmin();
       const entries = await readBlob<SeoEntry[]>(KEYS.seo, defaultSeo);
-      const { password, ...rest } = data;
-      void password;
+      const rest = data;
       const exists = entries.find((e) => e.id === rest.id);
       const updated = exists
         ? entries.map((e) =>
@@ -543,33 +512,10 @@ export const updateSeoEntry = createServerFn({ method: "POST" })
 
 // ── LOGIN HISTORY ─────────────────────────────────────────────
 
-export const addLoginHistory = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      password: z.string(),
-      userAgent: z.string(),
-    }),
-  )
-  .handler(async ({ data }) => {
-    try {
-      authCheck(data.password);
-      const history = await readBlob<LoginHistoryEntry[]>(KEYS.loginHistory, []);
-      const entry: LoginHistoryEntry = {
-        id: `login_${Date.now()}`,
-        userAgent: data.userAgent,
-        createdAt: new Date().toISOString(),
-      };
-      await writeBlob(KEYS.loginHistory, [entry, ...history].slice(0, 100));
-      return { success: true };
-    } catch (err: any) {
-      console.error("addLoginHistory error:", err);
-      return { success: false, error: err.message || String(err) };
-    }
-  });
-
-export const getLoginHistory = createServerFn({ method: "GET" }).handler(async () =>
-  readBlob<LoginHistoryEntry[]>(KEYS.loginHistory, []),
-);
+export const getLoginHistory = createServerFn({ method: "GET" }).handler(async () => {
+  requireAdmin();
+  return readPrivate<LoginHistoryEntry[]>(LOGIN_HISTORY_KEY, []);
+});
 
 const defaultAdminUsers: AdminUser[] = [
   {
@@ -590,14 +536,14 @@ const defaultAdminUsers: AdminUser[] = [
   },
 ];
 
-export const getAdminUsers = createServerFn({ method: "GET" }).handler(async () =>
-  readBlob<AdminUser[]>(KEYS.adminUsers, defaultAdminUsers),
-);
+export const getAdminUsers = createServerFn({ method: "GET" }).handler(async () => {
+  requireAdmin();
+  return readPrivate<AdminUser[]>(KEYS.adminUsers, defaultAdminUsers);
+});
 
 export const createAdminUser = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      password: z.string(),
       name: z.string().min(1),
       email: z.string().email(),
       role: z.enum(["super_admin", "admin", "manager"]),
@@ -605,8 +551,8 @@ export const createAdminUser = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     try {
-      authCheck(data.password);
-      const users = await readBlob<AdminUser[]>(KEYS.adminUsers, defaultAdminUsers);
+      requireAdmin();
+      const users = await readPrivate<AdminUser[]>(KEYS.adminUsers, defaultAdminUsers);
 
       if (users.some((u) => u.email.toLowerCase() === data.email.toLowerCase())) {
         throw new Error("Admin user with this email already exists");
@@ -620,7 +566,7 @@ export const createAdminUser = createServerFn({ method: "POST" })
         status: "active",
         createdAt: new Date().toISOString(),
       };
-      await writeBlob(KEYS.adminUsers, [...users, newUser]);
+      await writePrivate(KEYS.adminUsers, [...users, newUser]);
       return { success: true, user: newUser };
     } catch (err: any) {
       console.error("createAdminUser error:", err);
@@ -631,21 +577,20 @@ export const createAdminUser = createServerFn({ method: "POST" })
 export const deleteAdminUser = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      password: z.string(),
       id: z.string(),
     }),
   )
   .handler(async ({ data }) => {
     try {
-      authCheck(data.password);
-      const users = await readBlob<AdminUser[]>(KEYS.adminUsers, defaultAdminUsers);
+      requireAdmin();
+      const users = await readPrivate<AdminUser[]>(KEYS.adminUsers, defaultAdminUsers);
 
       const userToDelete = users.find((u) => u.id === data.id);
       if (userToDelete?.role === "super_admin") {
         throw new Error("Cannot delete a Super Admin.");
       }
 
-      await writeBlob(
+      await writePrivate(
         KEYS.adminUsers,
         users.filter((u) => u.id !== data.id),
       );

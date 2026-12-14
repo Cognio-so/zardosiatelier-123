@@ -4,7 +4,6 @@ import { useState, useMemo, useCallback, memo } from "react";
 import { Shield, Key, History, UserPlus, Trash2, Laptop, Loader2, X, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { getLoginHistory, getAdminUsers, createAdminUser, deleteAdminUser } from "@/lib/admin-data";
-import { getStoredPassword } from "@/lib/admin-auth";
 
 const roleLabel: Record<string, string> = {
   super_admin: "Super Admin",
@@ -90,13 +89,13 @@ export default function UsersAdmin() {
   const { data: adminUsers = [], isLoading: loadingUsers } = useQuery({ queryKey: ["adminUsers"], queryFn: () => getAdminUsers() });
 
   const createMut = useMutation({
-    mutationFn: (data: { name: string; email: string; role: "super_admin" | "admin" | "manager" }) => createAdminUser({ data: { password: getStoredPassword(), ...data } }),
+    mutationFn: (data: { name: string; email: string; role: "super_admin" | "admin" | "manager" }) => createAdminUser({ data: { ...data } }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["adminUsers"] }); toast.success("Admin user added successfully!"); setShowAddModal(false); setNewName(""); setNewEmail(""); setNewRole("admin"); },
     onError: (err: Error) => toast.error(err.message || "Failed to add admin user"),
   });
 
   const deleteMut = useMutation({
-    mutationFn: (id: string) => deleteAdminUser({ data: { password: getStoredPassword(), id } }),
+    mutationFn: (id: string) => deleteAdminUser({ data: { id } }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["adminUsers"] }); toast.success("Admin user access revoked!"); },
     onError: (err: Error) => toast.error(err.message || "Failed to delete admin user"),
   });

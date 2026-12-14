@@ -1,12 +1,10 @@
+import { requireAdmin } from "./admin-session.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { slugifyPortfolioTag } from "./portfolio-categories";
 import { deleteBlob, hasBlobToken, listBlobs, putBlob } from "./vercel-blob-rest";
 
 const METADATA_KEY = "portfolio-data.json";
-function getAdminPass() {
-  return process.env.ADMIN_PASSWORD ?? "palack@2026";
-}
 function getBlobToken() {
   return process.env.BLOB_READ_WRITE_TOKEN ?? "";
 }
@@ -497,7 +495,6 @@ export const getPortfolioItems = createServerFn({ method: "GET" }).handler(async
 export const uploadPortfolioImage = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      password: z.string(),
       filename: z.string(),
       base64: z.string(),
       caption: z.string().max(120),
@@ -507,7 +504,7 @@ export const uploadPortfolioImage = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     try {
-      if (data.password !== getAdminPass()) throw new Error("Unauthorized");
+      requireAdmin();
       const token = getBlobToken();
       if (!hasBlobToken(token)) {
         throw new Error("BLOB_READ_WRITE_TOKEN not configured");
@@ -558,7 +555,6 @@ export const uploadPortfolioImage = createServerFn({ method: "POST" })
 export const updatePortfolioItem = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      password: z.string(),
       id: z.string(),
       caption: z.string().max(120),
       tag: z.string().max(60),
@@ -567,7 +563,7 @@ export const updatePortfolioItem = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     try {
-      if (data.password !== getAdminPass()) throw new Error("Unauthorized");
+      requireAdmin();
       const items = await readBlobOnlyMetadata();
       const updated = items.map((it) =>
         it.id === data.id
@@ -589,10 +585,10 @@ export const updatePortfolioItem = createServerFn({ method: "POST" })
   });
 
 export const deletePortfolioItem = createServerFn({ method: "POST" })
-  .validator(z.object({ password: z.string(), id: z.string(), url: z.string() }))
+  .validator(z.object({ id: z.string(), url: z.string() }))
   .handler(async ({ data }) => {
     try {
-      if (data.password !== getAdminPass()) throw new Error("Unauthorized");
+      requireAdmin();
       const token = getBlobToken();
       try {
         await deleteBlob(token, data.url);
@@ -609,10 +605,9 @@ export const deletePortfolioItem = createServerFn({ method: "POST" })
   });
 
 export const seedDefaultPortfolio = createServerFn({ method: "POST" })
-  .validator(z.object({ password: z.string() }))
-  .handler(async ({ data }) => {
+  .handler(async () => {
     try {
-      if (data.password !== getAdminPass()) throw new Error("Unauthorized");
+      requireAdmin();
       await writeMetadata(DEFAULT_ITEMS);
       return { success: true };
     } catch (err: any) {

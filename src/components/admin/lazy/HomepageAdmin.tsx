@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { Save, Loader2, ExternalLink, Home, Info, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getHomepageSections, updateHomepageSection } from "@/lib/admin-data";
-import { loadSession, getStoredPassword } from "@/lib/admin-auth";
 
 interface SectionConfig {
   id: string;
@@ -66,7 +65,6 @@ TabButton.displayName = "TabButton";
 
 export default function HomepageAdmin() {
   const qc = useQueryClient();
-  const password = getStoredPassword();
   const { data: sections = [], isLoading } = useQuery({ queryKey: ["homepage"], queryFn: () => getHomepageSections() });
 
   const [activeSection, setActiveSection] = useState("hero");
@@ -90,7 +88,7 @@ export default function HomepageAdmin() {
 
   const saveMut = useMutation({
     mutationFn: async (sectionId: string) => {
-      const res = await updateHomepageSection({ data: { password, section: sectionId, content: formData[sectionId] ?? {} } });
+      const res = await updateHomepageSection({ data: { section: sectionId, content: formData[sectionId] ?? {} } });
       if (res && "error" in res && res.error) throw new Error(res.error);
     },
     onSuccess: (_, sectionId) => {

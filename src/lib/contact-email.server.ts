@@ -23,6 +23,7 @@ type MailConfig = {
   websiteHost: string;
   businessInbox: string;
   replyInbox: string;
+  bccInboxes: string[];
 };
 
 function escapeHtml(value: string) {
@@ -62,6 +63,17 @@ function getMailConfig(): MailConfig {
   const host = (process.env.SMTP_HOST ?? "smtp.gmail.com").trim();
   const port = Number(process.env.SMTP_PORT ?? "465");
 
+  const businessInbox = (
+    process.env.BUSINESS_INBOX ??
+    process.env.NOTIFICATION_EMAIL ??
+    "zardosiatelier@gmail.com"
+  ).trim();
+  // Comma-separated. Empty or unset keeps the organisation's own address.
+  const bccInboxes = (process.env.ENQUIRY_BCC || "asset@thealgohype.com")
+    .split(",")
+    .map((address) => address.trim())
+    .filter((address) => address && address.toLowerCase() !== businessInbox.toLowerCase());
+
   return {
     host,
     port,
@@ -72,12 +84,9 @@ function getMailConfig(): MailConfig {
     fromName,
     websiteUrl,
     websiteHost: new URL(websiteUrl).host,
-    businessInbox: (
-      process.env.BUSINESS_INBOX ??
-      process.env.NOTIFICATION_EMAIL ??
-      "zardosiatelier@gmail.com"
-    ).trim(),
+    businessInbox,
     replyInbox: (process.env.REPLY_INBOX ?? fromEmail).trim(),
+    bccInboxes,
   };
 }
 
@@ -293,9 +302,6 @@ async function sendViaResend(
     process.env.RESEND_FROM_EMAIL ?? "Zardosi Atelier <contact@spatially.pro>"
   ).trim();
   const businessInbox = config.businessInbox;
-  const bccRecipients = ["asset@thealgohype.com"].filter(
-    (addr) => addr.toLowerCase() !== businessInbox.toLowerCase(),
-  );
 
   const attachments = attachment
     ? [
@@ -320,8 +326,8 @@ async function sendViaResend(
       "X-Entity-Ref-ID": enquiry.id,
     },
   };
-  if (bccRecipients.length > 0) {
-    adminPayload.bcc = bccRecipients;
+  if (config.bccInboxes.length > 0) {
+    adminPayload.bcc = config.bccInboxes;
   }
   if (attachments) {
     adminPayload.attachments = attachments;
@@ -338,7 +344,7 @@ async function sendViaResend(
 
   if (!adminRes.ok) {
     const errorBody = await adminRes.text();
-    console.error("Resend admin email delivery failed:", adminRes.status, errorBody);
+    console.error("Resend admin email delivery failed:", adminRes.status);
     throw new Error(`Resend email delivery failed (${adminRes.status}): ${errorBody}`);
   }
 
@@ -376,10 +382,10 @@ async function sendViaResend(
         confirmationSent = true;
       } else {
         const err = await clientRes.text();
-        console.warn("Resend client confirmation failed:", clientRes.status, err);
+        console.warn("Resend client confirmation failed:", clientRes.status);
       }
     } catch (clientErr) {
-      console.warn("Resend client confirmation error:", clientErr);
+      console.warn("Resend client confirmation error.");
     }
   }
 
@@ -427,6 +433,7 @@ async function sendViaSmtp(
   await transporter.sendMail({
     from,
     to: config.businessInbox,
+    bcc: config.bccInboxes,
     replyTo: enquiry.email,
     subject: `New Commission Inquiry from ${enquiry.name} | Zardosi Atelier`,
     text: adminText(enquiry, config),
@@ -458,7 +465,7 @@ async function sendViaSmtp(
     });
     confirmationSent = true;
   } catch (error) {
-    console.error("SMTP enquiry confirmation email failed:", error);
+    console.error("SMTP enquiry confirmation email failed.");
   }
 
   return { adminMessageId, clientMessageId, confirmationSent };
@@ -475,7 +482,7 @@ export async function sendEnquiryEmails(
     try {
       return await sendViaResend(enquiry, attachment, config);
     } catch (resendError) {
-      console.error("sendViaResend failed, checking for SMTP fallback:", resendError);
+      console.error("Resend delivery failed, trying SMTP.");
       // Fall through to SMTP if configured
       if (config.user && config.pass) {
         return await sendViaSmtp(enquiry, attachment, config);

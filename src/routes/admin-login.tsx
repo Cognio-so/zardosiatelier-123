@@ -2,15 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, Sparkles, AlertCircle, Loader2 } from "lucide-react";
-import { loginAdmin } from "@/lib/admin-auth";
-import { saveSession, loadSession } from "@/lib/admin-auth";
-import { addLoginHistory } from "@/lib/admin-data";
+import { checkAdminSession, loginAdmin } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/admin-login")({
   component: AdminLoginPage,
 });
-
-const ADMIN_USERNAME = "palack@2026";
 
 function AdminLoginPage() {
   const navigate = useNavigate();
@@ -22,10 +18,9 @@ function AdminLoginPage() {
 
   // Redirect if already logged in
   useEffect(() => {
-    const session = loadSession();
-    if (session) {
-      navigate({ to: "/admin" });
-    }
+    checkAdminSession().then(({ valid }) => {
+      if (valid) navigate({ to: "/admin" });
+    });
   }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -34,30 +29,11 @@ function AdminLoginPage() {
     setLoading(true);
     setError("");
     try {
-      // Validate username on client side before hitting server
-      if (username.trim() !== ADMIN_USERNAME) {
-        throw new Error("Invalid credentials");
-      }
-      const session = await loginAdmin({ data: { password } });
-      saveSession(session);
-      if (typeof window !== "undefined") {
-        localStorage.setItem("za_admin_pass", password);
-      }
-      // Log the login
-      try {
-        await addLoginHistory({
-          data: {
-            password,
-            userAgent:
-              typeof navigator !== "undefined" ? navigator.userAgent : "Server",
-          },
-        });
-      } catch {
-        // Non-critical
-      }
-      await navigate({ to: "/admin" });
+      const result = await loginAdmin({ data: { username, password } });
+      if (result.ok) await navigate({ to: "/admin" });
+      else setError(result.error);
     } catch {
-      setError("Invalid username or password. Please try again.");
+      setError("Sign in failed. Please try again.");
     } finally {
       setLoading(false);
     }

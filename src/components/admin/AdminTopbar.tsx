@@ -4,7 +4,6 @@ import { Bell, ExternalLink, Menu } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { getEnquiries } from "@/lib/admin-data";
-import { clearSession } from "@/lib/admin-auth";
 
 interface AdminTopbarProps {
   onLogout: () => void;

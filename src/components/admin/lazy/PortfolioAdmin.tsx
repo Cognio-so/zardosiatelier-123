@@ -26,7 +26,6 @@ import {
   seedDefaultPortfolio,
   type PortfolioItem,
 } from "@/lib/portfolio-admin";
-import { loadSession, getStoredPassword } from "@/lib/admin-auth";
 import { useWindowWidth } from "@/hooks/useWindowWidth";
 
 const TAGS = [
@@ -268,7 +267,6 @@ ListItemRow.displayName = "ListItemRow";
 
 export default function PortfolioAdmin() {
   const qc = useQueryClient();
-  const password = getStoredPassword();
   const windowWidth = useWindowWidth();
 
   const { data: items = [], isLoading } = useQuery({
@@ -297,7 +295,7 @@ export default function PortfolioAdmin() {
     mutationFn: async () => {
       if (!imageFile && !editingItem) throw new Error("No image selected");
       if (editingItem) {
-        const res = await updatePortfolioItem({ data: { password, id: editingItem.id, caption, tag } });
+        const res = await updatePortfolioItem({ data: { id: editingItem.id, caption, tag } });
         if (res && "error" in res && res.error) throw new Error(res.error);
       } else {
         const reader = new FileReader();
@@ -307,7 +305,7 @@ export default function PortfolioAdmin() {
           reader.readAsDataURL(imageFile!);
         });
         const res = await uploadPortfolioImage({
-          data: { password, filename: imageFile!.name, base64, caption, tag },
+          data: { filename: imageFile!.name, base64, caption, tag },
         });
         if (res && "error" in res && res.error) throw new Error(res.error);
       }
@@ -322,7 +320,7 @@ export default function PortfolioAdmin() {
 
   const deleteMut = useMutation({
     mutationFn: async (item: PortfolioItem) => {
-      const res = await deletePortfolioItem({ data: { password, id: item.id, url: item.url } });
+      const res = await deletePortfolioItem({ data: { id: item.id, url: item.url } });
       if (res && "error" in res && res.error) throw new Error(res.error);
     },
     onSuccess: () => {
@@ -338,7 +336,7 @@ export default function PortfolioAdmin() {
     mutationFn: async () => {
       const toDelete = items.filter((i) => selectedIds.has(i.id));
       for (const item of toDelete) {
-        const res = await deletePortfolioItem({ data: { password, id: item.id, url: item.url } });
+        const res = await deletePortfolioItem({ data: { id: item.id, url: item.url } });
         if (res && "error" in res && res.error) throw new Error(res.error);
       }
     },
@@ -353,7 +351,7 @@ export default function PortfolioAdmin() {
 
   const seedMut = useMutation({
     mutationFn: async () => {
-      const res = await seedDefaultPortfolio({ data: { password } });
+      const res = await seedDefaultPortfolio();
       if (res && "error" in res && res.error) throw new Error(res.error);
     },
     onSuccess: () => {

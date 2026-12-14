@@ -1,76 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { checkCredentials, endSession, isAdmin, startSession } from "./admin-session.server";
+import { recordLogin } from "./login-history.server";
 
-const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? "palack@2026";
-const SESSION_KEY = "za_admin_session";
-
-export interface AdminSession {
-  token: string;
-  expiresAt: number;
-}
-
-/** Server fn - verify password, return a session token */
 export const loginAdmin = createServerFn({ method: "POST" })
-  .validator(z.object({ password: z.string() }))
+  .validator(z.object({ username: z.string().max(200), password: z.string().max(200) }))
   .handler(async ({ data }) => {
-    if (data.password !== ADMIN_PASS) {
-      throw new Error("Invalid password");
-    }
-    // Simple token: base64(timestamp + "|" + partial_password_hash)
-    const token = Buffer.from(
-      `${Date.now()}|${ADMIN_PASS.split("").reverse().join("").slice(0, 8)}`
-    ).toString("base64");
-    return { token, expiresAt: Date.now() + 24 * 60 * 60 * 1000 };
-  });
-
-/** Server fn - verify a session token */
-export const verifyAdminToken = createServerFn({ method: "POST" })
-  .validator(z.object({ token: z.string(), expiresAt: z.number() }))
-  .handler(async ({ data }) => {
-    if (data.expiresAt < Date.now()) return { valid: false };
     try {
-      const decoded = Buffer.from(data.token, "base64").toString("utf-8");
-      const [, partialHash] = decoded.split("|");
-      const expected = ADMIN_PASS.split("").reverse().join("").slice(0, 8);
-      return { valid: partialHash === expected };
-    } catch {
-      return { valid: false };
+      if (!checkCredentials(data.username.trim(), data.password)) {
+        return { ok: false as const, error: "Invalid username or password. Please try again." };
+      }
+      startSession();
+    } catch (error) {
+      return { ok: false as const, error: (error as Error).message };
     }
+    await recordLogin();
+    return { ok: true as const };
   });
 
-// ── Client-side session helpers (localStorage) ──────────────
+export const checkAdminSession = createServerFn({ method: "GET" }).handler(async () => ({
+  valid: isAdmin(),
+}));
 
-export function saveSession(session: AdminSession): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-}
-
-export function loadSession(): AdminSession | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const session = JSON.parse(raw) as AdminSession;
-    if (session.expiresAt < Date.now()) {
-      localStorage.removeItem(SESSION_KEY);
-      return null;
-    }
-    return session;
-  } catch {
-    return null;
-  }
-}
-
-export function clearSession(): void {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem(SESSION_KEY);
-}
-
-export function getSessionToken(): string | null {
-  return loadSession()?.token ?? null;
-}
-
-export function getStoredPassword(): string {
-  if (typeof window === "undefined") return "palack@2026";
-  return localStorage.getItem("za_admin_pass") ?? "palack@2026";
-}
+export const logoutAdmin = createServerFn({ method: "POST" }).handler(async () => {
+  endSession();
+  return { ok: true };
+});

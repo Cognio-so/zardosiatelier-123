@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import zaLogo from "@/assets/za-logo.png";
-import { clearSession } from "@/lib/admin-auth";
+import { logoutAdmin } from "@/lib/admin-auth";
 
 interface NavItem {
   label: string;
@@ -56,11 +56,8 @@ export function AdminSidebar({ onLogout, isDark: _isDark, isMobile = false, onCl
     search === "" || item.label.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleLogout = () => {
-    clearSession();
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("za_admin_pass");
-    }
+  const handleLogout = async () => {
+    await logoutAdmin();
     onLogout?.();
   };
 

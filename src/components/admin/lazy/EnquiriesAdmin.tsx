@@ -3,14 +3,34 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useMemo, useCallback, memo, useRef } from "react";
 import { MessageSquare, Search, X, Check, Clock, CheckCircle2, AlertCircle, Download, Trash2, AlertTriangle, Loader2, Phone, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { loadSession, getStoredPassword } from "@/lib/admin-auth";
-import { getEnquiries, updateEnquiryStatus, deleteEnquiry, bulkDeleteEnquiries, type Enquiry } from "@/lib/admin-data";
+import { getEnquiries, getEnquiryAttachment, updateEnquiryStatus, deleteEnquiry, bulkDeleteEnquiries, type Enquiry } from "@/lib/admin-data";
 
 const STATUS_CONFIG = {
   new: { label: "New", color: "text-[#c9a44c]", bg: "bg-[#c9a44c]/15", icon: AlertCircle },
   read: { label: "Read", color: "text-blue-650", bg: "bg-blue-50/70", icon: MessageSquare },
   resolved: { label: "Resolved", color: "text-emerald-700", bg: "bg-emerald-50/70", icon: CheckCircle2 },
 };
+
+// Quoted, and never treated as a formula by spreadsheet apps.
+function csvCell(value: string) {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+async function downloadArtwork(id: string) {
+  try {
+    const file = await getEnquiryAttachment({ data: { id } });
+    const bytes = Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    toast.error("The file could not be downloaded.");
+  }
+}
 
 const StatCard = memo(({ label, value, icon: Icon }: { label: string; value: number; icon: React.ElementType }) => {
   return (
@@ -99,7 +119,6 @@ EnquiryItemRow.displayName = "EnquiryItemRow";
 
 export default function EnquiriesAdmin() {
   const qc = useQueryClient();
-  const password = getStoredPassword();
   const { data: enquiries = [], isLoading } = useQuery({ queryKey: ["enquiries"], queryFn: () => getEnquiries() });
 
   const [search, setSearch] = useState("");
@@ -111,7 +130,7 @@ export default function EnquiriesAdmin() {
 
   const updateMut = useMutation({
     mutationFn: async (vars: { id: string; status: Enquiry["status"] }) => {
-      const res = await updateEnquiryStatus({ data: { password, ...vars } });
+      const res = await updateEnquiryStatus({ data: { ...vars } });
       if (res && "error" in res && res.error) throw new Error(res.error);
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["enquiries"] }); toast.success("Status updated"); },
@@ -119,7 +138,7 @@ export default function EnquiriesAdmin() {
   });
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const res = await deleteEnquiry({ data: { password, id } });
+      const res = await deleteEnquiry({ data: { id } });
       if (res && "error" in res && res.error) throw new Error(res.error);
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["enquiries"] }); toast.success("Enquiry deleted"); setDeleteTarget(null); if (activeEnquiry?.id === deleteTarget?.id) setActiveEnquiry(null); },
@@ -127,7 +146,7 @@ export default function EnquiriesAdmin() {
   });
   const bulkDeleteMut = useMutation({
     mutationFn: async () => {
-      const res = await bulkDeleteEnquiries({ data: { password, ids: Array.from(selectedIds) } });
+      const res = await bulkDeleteEnquiries({ data: { ids: Array.from(selectedIds) } });
       if (res && "error" in res && res.error) throw new Error(res.error);
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["enquiries"] }); toast.success(`${selectedIds.size} enquiries deleted`); setSelectedIds(new Set()); setBulkDeleteConfirm(false); },
@@ -192,10 +211,10 @@ export default function EnquiriesAdmin() {
     const rows = [
       ["Name", "Email", "Phone", "Message", "Status", "Date"],
       ...enquiries.map((e) => [
-        e.name,
-        e.email,
-        e.phone,
-        `"${e.message.replace(/"/g, '""')}"`,
+        csvCell(e.name),
+        csvCell(e.email),
+        csvCell(e.phone),
+        csvCell(e.message),
         e.status,
         new Date(e.createdAt).toLocaleDateString("en-IN")
       ])
@@ -407,6 +426,16 @@ const EnquiryPanel = memo(({ enquiry, onClose, onDelete, onStatus }: { enquiry: 
             <span className="admin-label mb-2 block">Message</span>
             <div className="rounded-[24px] border border-white/80 bg-white/65 p-5 text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{enquiry.message}</div>
           </div>
+          {enquiry.file?.fileUrl && (
+            <button
+              type="button"
+              onClick={() => downloadArtwork(enquiry.id)}
+              className="admin-secondary-btn flex w-full items-center justify-center gap-2 py-3 text-sm font-bold"
+            >
+              <Download size={14} aria-hidden="true" />
+              <span className="truncate">Download artwork: {enquiry.file.fileName}</span>
+            </button>
+          )}
           <div className="grid gap-2 sm:grid-cols-2">
             <a
               href={`mailto:${enquiry.email}?subject=Re: Your Enquiry - Zardosi Atelier`}

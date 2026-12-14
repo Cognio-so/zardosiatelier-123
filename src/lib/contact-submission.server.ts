@@ -1,12 +1,10 @@
 import crypto from "node:crypto";
 import { Buffer } from "node:buffer";
-import fs from "node:fs";
-import path from "node:path";
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { sendEnquiryEmails } from "./contact-email.server";
 import type { EnquiryAttachment, EnquirySource, StoredEnquiry } from "./contact-types";
-import { hasBlobToken, listBlobs, putBlob } from "./vercel-blob-rest";
+import { readPrivate, storeAttachment, writePrivate } from "./private-store.server";
 
 const ENQUIRIES_KEY = "admin-data/enquiries.json";
 const CONTACT_META_KEY = "admin-data/contact-meta.json";
@@ -72,76 +70,6 @@ export const enquirySchema = z.object({
 });
 
 export type EnquirySubmissionInput = z.infer<typeof enquirySchema>;
-
-function getBlobToken() {
-  return process.env.BLOB_READ_WRITE_TOKEN ?? "";
-}
-
-function getLocalDataPath(key: string) {
-  const safeName = key.replace(/[^a-z0-9_-]/gi, "_") + ".json";
-  const dataDir = path.join(process.cwd(), "data");
-  if (!fs.existsSync(dataDir)) {
-    try {
-      fs.mkdirSync(dataDir, { recursive: true });
-    } catch {
-      // ignore
-    }
-  }
-  return path.join(dataDir, safeName);
-}
-
-function readLocalFallback<T>(key: string, fallback: T): T {
-  try {
-    const filePath = getLocalDataPath(key);
-    if (fs.existsSync(filePath)) {
-      const raw = fs.readFileSync(filePath, "utf-8");
-      return JSON.parse(raw) as T;
-    }
-  } catch {
-    // fallback
-  }
-  return fallback;
-}
-
-function writeLocalFallback<T>(key: string, data: T) {
-  try {
-    const filePath = getLocalDataPath(key);
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.error("writeLocalFallback error:", err);
-  }
-}
-
-async function readBlob<T>(key: string, fallback: T): Promise<T> {
-  const localData = readLocalFallback<T>(key, fallback);
-  const token = getBlobToken();
-  if (!hasBlobToken(token) || token.includes("qV36Vnv5PUQwivTc")) return localData;
-  try {
-    const { blobs } = await listBlobs(token, { prefix: key });
-    const match = blobs.find((blob) => blob.pathname === key);
-    if (!match) return localData;
-    const response = await fetch(match.url + `?t=${Date.now()}`);
-    if (!response.ok) return localData;
-    return (await response.json()) as T;
-  } catch {
-    return localData;
-  }
-}
-
-async function writeBlob<T>(key: string, data: T) {
-  writeLocalFallback(key, data);
-  const token = getBlobToken();
-  if (!hasBlobToken(token) || token.includes("qV36Vnv5PUQwivTc")) return;
-  try {
-    await putBlob(token, key, JSON.stringify(data, null, 2), {
-      access: "public",
-      allowOverwrite: true,
-      contentType: "application/json",
-    });
-  } catch (err) {
-    console.warn("writeBlob to Vercel skipped/failed:", err);
-  }
-}
 
 function sha256(value: string) {
   return crypto.createHash("sha256").update(value).digest("hex");
@@ -301,41 +229,15 @@ function parseAttachment(data: EnquirySubmissionInput) {
   };
 }
 
-async function uploadAttachment(
-  attachment: { fileName: string; fileType: string; buffer: Buffer } | null,
-): Promise<EnquiryAttachment | undefined> {
-  if (!attachment) return undefined;
-  const token = getBlobToken();
-  if (!hasBlobToken(token)) {
-    throw new Error("BLOB_READ_WRITE_TOKEN is required for attachment uploads.");
-  }
-
-  const safeBase = attachment.fileName.replace(/\s+/g, "-").replace(/-+/g, "-").toLowerCase();
-  const pathname = `enquiries/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}-${safeBase}`;
-  const uploaded = await putBlob(token, pathname, attachment.buffer, {
-    access: "public",
-    allowOverwrite: false,
-    addRandomSuffix: false,
-    contentType: attachment.fileType,
-  });
-
-  return {
-    fileName: attachment.fileName,
-    fileType: attachment.fileType,
-    fileSizeBytes: attachment.buffer.byteLength,
-    fileUrl: uploaded.url,
-  };
-}
-
 async function logMailError(message: string, code?: string) {
-  const errors = await readBlob<MailErrorLog[]>(CONTACT_ERRORS_KEY, []);
+  const errors = await readPrivate<MailErrorLog[]>(CONTACT_ERRORS_KEY, []);
   const entry: MailErrorLog = {
     id: `mailerr_${Date.now()}`,
     createdAt: new Date().toISOString(),
     code,
     message: sanitizeParagraph(message, 1200),
   };
-  await writeBlob(CONTACT_ERRORS_KEY, [entry, ...errors].slice(0, 100));
+  await writePrivate(CONTACT_ERRORS_KEY, [entry, ...errors].slice(0, 100));
 }
 
 export async function handleContactSubmission(data: EnquirySubmissionInput) {
@@ -380,7 +282,11 @@ export async function handleContactSubmission(data: EnquirySubmissionInput) {
     return { success: false, error: "Security verification failed. Please try again." };
   }
 
-  const currentMeta = pruneMeta(await readBlob<ContactMeta>(CONTACT_META_KEY, { submissions: [] }));
+  const currentMeta = pruneMeta(
+    await readPrivate<ContactMeta>(CONTACT_META_KEY, { submissions: [] }).catch(() => ({
+      submissions: [],
+    })),
+  );
   if (isRateLimited(currentMeta, ipHash)) {
     return { success: false, error: "Too many submissions. Please try again later." };
   }
@@ -428,11 +334,23 @@ export async function handleContactSubmission(data: EnquirySubmissionInput) {
     dedupeHash: fingerprintHash,
   };
 
-  // 1. Immediately store the enquiry so client data is NEVER lost
+  // 1. Store the artwork, then the enquiry, both encrypted.
+  let artworkStored = !attachment;
+  if (attachment && enquiry.file) {
+    try {
+      enquiry.file.fileUrl = await storeAttachment(attachment.buffer);
+      artworkStored = true;
+    } catch {
+      console.error("submitEnquiry: artwork could not be stored.");
+    }
+  }
+
+  let stored = false;
   try {
-    const enquiries = await readBlob<StoredEnquiry[]>(ENQUIRIES_KEY, []);
-    await writeBlob(ENQUIRIES_KEY, [enquiry, ...enquiries]);
-    await writeBlob(
+    const enquiries = await readPrivate<StoredEnquiry[]>(ENQUIRIES_KEY, []);
+    await writePrivate(ENQUIRIES_KEY, [enquiry, ...enquiries]);
+    stored = true;
+    await writePrivate(
       CONTACT_META_KEY,
       pruneMeta({
         submissions: [
@@ -441,46 +359,48 @@ export async function handleContactSubmission(data: EnquirySubmissionInput) {
         ],
       }),
     );
-  } catch (storageError) {
-    console.error("submitEnquiry storage error:", storageError);
+  } catch {
+    console.error("submitEnquiry: enquiry storage failed. Check DATA_ENCRYPTION_KEY and storage.");
   }
 
-  // 2. Upload file attachment if present
-  if (attachment) {
-    try {
-      enquiry.file = await uploadAttachment(attachment);
-    } catch (storageError) {
-      console.warn("submitEnquiry attachment storage unavailable; file was emailed:", storageError);
-    }
-  }
-
-  // 3. Send email notifications via Resend / SMTP
+  // 2. Send email notifications via Resend / SMTP
+  let emailed = false;
   let delivery: Awaited<ReturnType<typeof sendEnquiryEmails>> = { confirmationSent: false };
   try {
     delivery = await sendEnquiryEmails(enquiry, attachment);
+    emailed = true;
     enquiry.adminEmailSentAt = new Date().toISOString();
     if (delivery.confirmationSent) enquiry.clientEmailSentAt = new Date().toISOString();
 
     // Update stored enquiry with email sent timestamps
     try {
-      const enquiries = await readBlob<StoredEnquiry[]>(ENQUIRIES_KEY, []);
-      const updated = enquiries.map((e) => (e.id === enquiry.id ? enquiry : e));
-      await writeBlob(ENQUIRIES_KEY, updated);
+      const enquiries = await readPrivate<StoredEnquiry[]>(ENQUIRIES_KEY, []);
+      await writePrivate(
+        ENQUIRIES_KEY,
+        enquiries.map((e) => (e.id === enquiry.id ? enquiry : e)),
+      );
     } catch {
       // non-critical
     }
   } catch (emailError) {
-    console.error("submitEnquiry email delivery error:", emailError);
+    const code =
+      emailError && typeof emailError === "object"
+        ? String((emailError as { code?: string }).code ?? "")
+        : "";
+    console.error("submitEnquiry: email delivery failed.", code);
     try {
-      await logMailError(
-        emailError instanceof Error ? emailError.message : String(emailError),
-        emailError && typeof emailError === "object"
-          ? String((emailError as { code?: string }).code ?? "")
-          : undefined,
-      );
-    } catch (logError) {
-      console.error("submitEnquiry error log unavailable:", logError);
+      await logMailError(emailError instanceof Error ? emailError.message : "Unknown error", code);
+    } catch {
+      console.error("submitEnquiry error log unavailable.");
     }
+  }
+
+  // Never tell a client we received something that was neither saved nor emailed.
+  if (!emailed && !(stored && artworkStored)) {
+    return {
+      success: false,
+      error: "We could not send your enquiry. Please email us at zardosiatelier@gmail.com.",
+    };
   }
 
   return { success: true, enquiryId: enquiry.id, confirmationSent: delivery.confirmationSent };

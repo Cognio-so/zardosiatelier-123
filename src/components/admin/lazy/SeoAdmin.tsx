@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { Save, Loader2, Globe, Eye, SearchCheck } from "lucide-react";
 import { toast } from "sonner";
 import { getSeoEntries, updateSeoEntry, type SeoEntry } from "@/lib/admin-data";
-import { loadSession, getStoredPassword } from "@/lib/admin-auth";
 
 const PAGES = ["Home", "Portfolio", "About", "Contact", "Process", "Services"];
 
@@ -65,7 +64,6 @@ MiniMetric.displayName = "MiniMetric";
 
 export default function SeoAdmin() {
   const qc = useQueryClient();
-  const password = getStoredPassword();
   const { data: entries = [], isLoading } = useQuery({ queryKey: ["seo"], queryFn: () => getSeoEntries() });
   const [activePage, setActivePage] = useState("Home");
   const [formData, setFormData] = useState<Partial<SeoEntry>>({});
@@ -81,7 +79,7 @@ export default function SeoAdmin() {
 
   const saveMut = useMutation({
     mutationFn: async () => {
-      const res = await updateSeoEntry({ data: { password, id: formData.id ?? activePage.toLowerCase(), page: activePage, metaTitle: formData.metaTitle ?? "", metaDescription: formData.metaDescription ?? "", keywords: formData.keywords ?? "", ogImage: formData.ogImage ?? "", robots: formData.robots ?? "index" } });
+      const res = await updateSeoEntry({ data: { id: formData.id ?? activePage.toLowerCase(), page: activePage, metaTitle: formData.metaTitle ?? "", metaDescription: formData.metaDescription ?? "", keywords: formData.keywords ?? "", ogImage: formData.ogImage ?? "", robots: formData.robots ?? "index" } });
       if (res && "error" in res && res.error) throw new Error(res.error);
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["seo"] }); toast.success("SEO settings saved!"); setDirty(false); },

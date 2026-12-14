@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
-import { loadSession } from "@/lib/admin-auth";
+import { checkAdminSession } from "@/lib/admin-auth";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -41,13 +41,16 @@ function AdminLayout() {
   });
 
   useEffect(() => {
-    const session = loadSession();
-    if (!session) {
-      navigate({ to: "/admin-login" });
-    } else {
-      setIsAuthed(true);
-    }
-    setAuthChecked(true);
+    // Clear what earlier versions kept in the browser, including the password.
+    localStorage.removeItem("za_admin_pass");
+    localStorage.removeItem("za_admin_session");
+    checkAdminSession()
+      .then(({ valid }) => {
+        if (valid) setIsAuthed(true);
+        else navigate({ to: "/admin-login" });
+      })
+      .catch(() => navigate({ to: "/admin-login" }))
+      .finally(() => setAuthChecked(true));
   }, [navigate]);
 
   const handleLogout = () => {
