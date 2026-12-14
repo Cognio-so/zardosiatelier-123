@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { PageShell, CTABand } from "@/components/site/PageShell";
+import { ClosingCta } from "@/components/site/Blocks";
+import { PageShell } from "@/components/site/PageShell";
 import { Reveal } from "@/components/site/Reveal";
 import { getPortfolioItems } from "@/lib/portfolio-admin";
 import { categoryBySlug, portfolioCategories, slugifyPortfolioTag } from "@/lib/portfolio-categories";
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/portfolio/$category")({
     const category = categoryBySlug(params.category);
     return {
       meta: [
-        { title: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
+        { title: `${category?.name ?? "Portfolio"} Portfolio | Zardosi Atelier` },
         {
           name: "description",
           content: category?.description ?? "Explore Zardosi Atelier portfolio work by category.",
@@ -40,7 +41,7 @@ function PortfolioCategoryPage() {
         <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(18,14,11,0.97),rgba(18,14,11,0.78))]" />
         <div className="relative z-10 mx-auto max-w-[1100px] px-6 py-20 text-center">
           <Reveal>
-            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-[#C9A84C]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-[#AD9367]">
               Portfolio Category
             </span>
             <h1 className="mt-5 font-serif text-5xl leading-tight sm:text-7xl">{category.name}</h1>
@@ -86,7 +87,7 @@ function PortfolioCategoryPage() {
                       className="h-auto w-full object-cover transition duration-700 group-hover:scale-105"
                     />
                     <div className="bg-[#1A100B] p-3 sm:p-4">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#C9A84C] sm:text-[10px]">{item.tag}</p>
+                      <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#AD9367] sm:text-[10px]">{item.tag}</p>
                       <h3 className="mt-1 font-serif text-sm leading-snug text-ivory sm:text-lg lg:text-xl">{item.caption}</h3>
                     </div>
                   </a>
@@ -96,7 +97,7 @@ function PortfolioCategoryPage() {
           )}
         </div>
       </section>
-      <CTABand />
+      <ClosingCta />
     </PageShell>
   );
 }

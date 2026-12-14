@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { analyticsScripts } from "@/lib/analytics";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteMetadata } from "@/components/site/SiteMetadata";
@@ -98,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "keywords", content: SEO_KEYWORDS.join(", ") },
       { name: "author", content: "Zardosi Atelier" },
       { name: "robots", content: "index,follow" },
-      { name: "theme-color", content: "#1A100B" },
+      { name: "theme-color", content: "#191917" },
       { name: "application-name", content: "Zardosi Atelier" },
       { property: "og:site_name", content: "Zardosi Atelier" },
       { property: "og:type", content: "website" },
@@ -138,6 +139,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         crossOrigin: "anonymous",
       },
     ],
+    scripts: analyticsScripts(),
   }),
   shellComponent: RootShell,
   component: RootComponent,

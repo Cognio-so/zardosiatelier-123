@@ -1,171 +1,81 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { PageShell, PageHero } from "@/components/site/PageShell";
-import { Reveal } from "@/components/site/Reveal";
+import { SiteShell } from "@/components/site/SiteShell";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
+import { Intro, Section } from "@/components/site/Blocks";
 import { getSettings } from "@/lib/admin-data";
+import { CONTACT_EMAIL, INQUIRY_TYPES } from "@/lib/site-content";
+import { pageHead } from "@/lib/seo";
 
-import portfolioHero from "@/assets/portfolio-hero.webp";
-import portfolioHeroAvif from "@/assets/portfolio-hero.avif";
-import portfolioHeroSmall from "@/assets/portfolio-hero-640.webp";
-import portfolioHeroSmallAvif from "@/assets/portfolio-hero-640.avif";
-import zardoziPaisley from "@/assets/zardozi-paisley-opt.webp";
+const PRESETS: Record<string, string> = {
+  project: INQUIRY_TYPES[0],
+  sample: INQUIRY_TYPES[1],
+  catalogue: INQUIRY_TYPES[2],
+};
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      {
-        name: "description",
-        content:
-          "Zardosi Atelier creates luxury handcrafted Zardozi, Resham, Crystal, Pearl, and Sequin embroidery for couture fashion, bridal collections, designer labels, and premium global export.",
-      },
-      {
-        property: "og:title",
-        content: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier",
-      },
-      {
-        property: "og:description",
-        content:
-          "Zardosi Atelier creates luxury handcrafted Zardozi, Resham, Crystal, Pearl, and Sequin embroidery for couture fashion, bridal collections, designer labels, and premium global export.",
-      },
-      { property: "og:url", content: "https://www.zardosiatelier.com/contact" },
-      { property: "og:image", content: "https://www.zardosiatelier.com/icon-512.png" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.zardosiatelier.com/contact" }],
-  }),
+  validateSearch: (search: Record<string, unknown>): { type?: string } =>
+    typeof search.type === "string" ? { type: search.type } : {},
+  head: () =>
+    pageHead({
+      title: "Start Your Embroidery Project | Zardosi Atelier",
+      description:
+        "Share your artwork, product requirements or ideas. Enquire about bespoke hand embroidery, chargeable sampling, the B2B catalogue and international delivery.",
+      path: "/contact",
+      crumbs: [{ name: "Contact", path: "/contact" }],
+    }),
   component: ContactPage,
 });
 
 function ContactPage() {
+  const { type } = Route.useSearch();
   const { data: settings } = useQuery({
     queryKey: ["settings-public"],
     queryFn: () => getSettings(),
     staleTime: 0,
   });
 
-  const email = settings?.email ?? "info@zardosiatelier.com";
-  const phoneNumber = settings?.phone ?? "8826023527";
-  const phoneHref = `tel:${phoneNumber.replace(/\D/g, "")}`;
-  const address = settings?.address ?? "Ghaziabad";
+  const email = settings?.email || CONTACT_EMAIL;
+  const phone = settings?.phone || "8826023527";
+  const whatsapp = (settings?.whatsappNumber || phone).replace(/\D/g, "");
+  const whatsappNumber = whatsapp.length === 10 ? `91${whatsapp}` : whatsapp;
+  const address = settings?.address || "Ghaziabad";
 
   return (
-    <PageShell>
-      <PageHero
-        eyebrow="Begin"
-        title="Request a"
-        italic="feasibility review."
-        description="Share your project and our atelier will respond within two working days with a tailored proposal."
-        image={portfolioHero}
-        imageAvif={portfolioHeroAvif}
-        imageSmallAvif={portfolioHeroSmallAvif}
-        imageSmallWebp={portfolioHeroSmall}
+    <SiteShell>
+      <Intro
+        eyebrow="Contact"
+        title="Your Vision Starts Here."
+        lead="Whether you are developing a new collection, exploring embroidery techniques or searching for a specialist craftsmanship partner, we would love to hear from you. Share your creative vision, product requirements or initial ideas with our team."
       />
-
-      <section style={{ background: "#F4EFE7" }}>
-        <Reveal>
-          <div
-            className="relative overflow-hidden mx-auto max-w-[1320px]"
-            style={{
-              borderBottom: "1px solid rgba(212,175,55,0.18)",
-              transition: "box-shadow 0.7s ease",
-            }}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              el.style.boxShadow = "0 0 0 1px rgba(212,175,55,0.32)";
-              const img = el.querySelector("img") as HTMLElement | null;
-              if (img) img.style.transform = "scale(1.04)";
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              el.style.boxShadow = "none";
-              const img = el.querySelector("img") as HTMLElement | null;
-              if (img) img.style.transform = "scale(1)";
-            }}
-          >
-            <img
-              src={zardoziPaisley}
-              alt="Intricate gold zardozi paisley embroidery - luxury atelier craftsmanship"
-              width={800}
-              height={1067}
-              loading="lazy"
-              decoding="async"
-              className="w-full object-cover"
-              style={{
-                maxHeight: "360px",
-                objectPosition: "center center",
-                transition: "transform 1.4s cubic-bezier(0.19,1,0.22,1)",
-                display: "block",
-              }}
-            />
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  "linear-gradient(to right, rgba(6,3,1,0.68) 0%, rgba(0,0,0,0.15) 45%, rgba(6,3,1,0.55) 100%)",
-              }}
-            />
-            <div className="absolute bottom-0 left-0 p-6 sm:p-10">
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#C9A84C]">
-                Begin - Your Commission
-              </p>
-              <h2 className="mt-2 font-serif text-3xl leading-tight text-white sm:text-4xl">
-                Every great piece begins <span className="italic">with a letter.</span>
-              </h2>
+      <Section>
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.7fr]">
+          <div className="space-y-7">
+            <div>
+              <p className="eyebrow">Email</p>
+              <a href={`mailto:${email}`} className="mt-2 inline-block break-all underline">
+                {email}
+              </a>
+            </div>
+            <div>
+              <p className="eyebrow">Phone / WhatsApp</p>
+              <a
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-block underline"
+              >
+                +91 88260 23527
+              </a>
+            </div>
+            <div>
+              <p className="eyebrow">Address</p>
+              <p className="mt-2">{address}</p>
             </div>
           </div>
-        </Reveal>
-      </section>
-
-      <section className="luxury-silk-bg py-10 sm:py-12">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-8 px-5 sm:px-6 lg:grid-cols-[1fr_1.35fr] lg:px-10">
-          <Reveal>
-            <span className="eyebrow">Studio</span>
-            <h2 className="mt-3 font-serif text-4xl">Contact</h2>
-            <div className="mt-7 space-y-6 text-[15px] font-medium">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.3em] text-ink-soft">Email</p>
-                <a
-                  href={`mailto:${email}`}
-                  className="mt-2 inline-block font-serif text-xl gold-link"
-                >
-                  {email}
-                </a>
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.3em] text-ink-soft">Phone / WhatsApp</p>
-                <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <a
-                    href={phoneHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block font-serif text-xl gold-link"
-                  >
-                    +91 8826023527
-                  </a>
-                  <a
-                    href={`https://wa.me/${(settings?.whatsappNumber || phoneNumber).replace(/\D/g, "") || "918826023527"}?text=${encodeURIComponent("Hello Zardosi Atelier, I would like to discuss a couture embroidery project.")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366] bg-[#25D366]/10 px-3.5 py-1 text-xs font-semibold text-[#128C7E] transition-all hover:bg-[#25D366] hover:text-white"
-                  >
-                    <span className="size-2 rounded-full bg-[#25D366] animate-pulse" />
-                    <span>Chat on WhatsApp</span>
-                  </a>
-                </div>
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.3em] text-ink-soft">Address</p>
-                <p className="mt-2 font-serif text-xl text-ink">{address}</p>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <EnquiryForm source="contact-page" variant="contact" submitLabel="Send Request" />
-          </Reveal>
+          <EnquiryForm key={type ?? "default"} defaultType={PRESETS[type ?? ""]} />
         </div>
-      </section>
-    </PageShell>
+      </Section>
+    </SiteShell>
   );
 }

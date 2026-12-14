@@ -35,6 +35,24 @@ export const Route = createFileRoute("/blog/$slug")({
         { name: "twitter:image", content: image },
       ],
       links: [{ rel: "canonical", href: canonical }],
+      scripts: post
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Article",
+                headline: post.title,
+                description,
+                image,
+                datePublished: post.publishedAt,
+                dateModified: post.updatedAt || post.publishedAt,
+                author: { "@type": "Organization", name: "Zardosi Atelier" },
+                mainEntityOfPage: canonical,
+              }),
+            },
+          ]
+        : [],
     };
   },
   component: BlogPostPage,

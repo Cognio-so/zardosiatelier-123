@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell, CTABand } from "@/components/site/PageShell";
@@ -18,16 +19,16 @@ import p08 from "@/assets/pearl-work-page-8.jpeg";
 import p09 from "@/assets/pearl-work-page-9.jpeg";
 
 export const Route = createFileRoute("/pearl-work")({
-  head: () => ({
-    meta: [
-      { title: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      { name: "description", content: "Zardosi Atelier creates luxury handcrafted Zardozi, Resham, Crystal, Pearl, and Sequin embroidery for couture fashion, bridal collections, designer labels, and premium global export." },
-      { property: "og:title", content: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      { property: "og:url", content: "https://www.zardosiatelier.com/pearl-work" },
-      { property: "og:image", content: "https://www.zardosiatelier.com/icon-512.png" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.zardosiatelier.com/pearl-work" }],
-  }),
+  head: () =>
+    pageHead({
+      title: "Pearl Embroidery Gallery | Zardosi Atelier",
+      description: "Examples of hand-stitched pearl and bead embroidery from Zardosi Atelier.",
+      path: "/pearl-work",
+      crumbs: [
+        { name: "Craftsmanship", path: "/craftsmanship" },
+        { name: "Pearl Embroidery Gallery", path: "/pearl-work" },
+      ],
+    }),
   component: PearlWorkPage,
 });
 
@@ -103,18 +104,18 @@ function PearlWorkPage() {
         <div className="absolute inset-0" style={{
           background: "linear-gradient(to bottom, rgba(22,18,14,0.84) 0%, rgba(22,18,14,0.52) 50%, rgba(22,18,14,0.84) 100%)"
         }} />
-        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#C9A84C]/40 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#AD9367]/40 to-transparent" />
 
         <div className="relative z-10 w-full px-6 py-20 text-center">
           <Reveal>
             {/* Elegant emblem separator */}
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="h-[1px] w-12 bg-[#C9A84C]/50" />
-              <div className="w-1.5 h-1.5 rounded-full bg-[#C9A84C]" />
-              <div className="h-[1px] w-12 bg-[#C9A84C]/50" />
+              <div className="h-[1px] w-12 bg-[#AD9367]/50" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[#AD9367]" />
+              <div className="h-[1px] w-12 bg-[#AD9367]/50" />
             </div>
 
-            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.55em] mb-4 text-[#C9A84C]">
+            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.55em] mb-4 text-[#AD9367]">
               Embroidery Technique
             </span>
             <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl text-white tracking-wide mb-5">
@@ -129,14 +130,14 @@ function PearlWorkPage() {
             <div className="flex flex-wrap items-center justify-center gap-10 sm:gap-16 mb-8">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
-                  <p className="font-serif text-3xl sm:text-4xl text-[#C9A84C]">{s.value}</p>
+                  <p className="font-serif text-3xl sm:text-4xl text-[#AD9367]">{s.value}</p>
                   <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.3em] text-white/40">{s.label}</p>
                 </div>
               ))}
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link to="/contact" className="border bg-[#C9A84C] border-[#C9A84C] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-[#120c09] transition hover:bg-transparent hover:text-[#C9A84C]">
+              <Link to="/contact" className="border bg-[#AD9367] border-[#AD9367] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-[#120c09] transition hover:bg-transparent hover:text-[#AD9367]">
                 Request Swatches
               </Link>
               <Link to="/" className="border border-white/20 px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-white/80 transition hover:border-white hover:text-white">
@@ -182,7 +183,7 @@ function PearlWorkPage() {
                       <ZoomIn size={24} className="text-white mb-2" strokeWidth={1.5} />
                       <span className="text-[9px] font-bold uppercase tracking-[0.35em] text-white">Zoom Detail</span>
                     </div>
-                    <div className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-500 group-hover:w-full bg-[#C9A84C]" />
+                    <div className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-500 group-hover:w-full bg-[#AD9367]" />
                   </div>
                 </Lens>
                 </button>
@@ -198,22 +199,22 @@ function PearlWorkPage() {
           <Reveal>
             <div className="grid gap-12 md:grid-cols-2 items-center">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-[#C9A84C] block mb-2">Our Process</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-[#AD9367] block mb-2">Our Process</span>
                 <h3 className="font-serif text-3xl sm:text-4xl mb-6">Stitched with precision, bead by bead.</h3>
                 <p className="text-white/70 leading-8 text-[15px] font-medium mb-6">
                   Every pearl is stitched using premium high-durability threads onto base fabrics like silk velvet, organza, or tulle. We mix standard white pearls with subtle gold tints and glass seed beads to create beautiful floral scrolls, grid patterns, and customized motifs for couture fashion houses.
                 </p>
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#AD9367]" />
                     <span className="text-[13px] font-bold tracking-wider text-white/90">Premium glass and baroque pearls</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#AD9367]" />
                     <span className="text-[13px] font-bold tracking-wider text-white/90">Perfect balance of pearl heights and weights</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#AD9367]" />
                     <span className="text-[13px] font-bold tracking-wider text-white/90">Reinforced dual-stitch loops for exports</span>
                   </div>
                 </div>
@@ -238,7 +239,7 @@ function PearlWorkPage() {
           {/* Close Button */}
           <button
             onClick={closeLightbox}
-            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Close"
           >
             <X size={20} />
@@ -259,7 +260,7 @@ function PearlWorkPage() {
                 style={{
                   width: i === lightbox ? "18px" : "5px",
                   height: "5px",
-                  backgroundColor: i === lightbox ? "#C9A84C" : "rgba(255,255,255,0.3)",
+                  backgroundColor: i === lightbox ? "#AD9367" : "rgba(255,255,255,0.3)",
                 }}
                 aria-label={`Image ${i + 1}`}
               />
@@ -269,7 +270,7 @@ function PearlWorkPage() {
           {/* Left Arrow */}
           <button
             onClick={(e) => { e.stopPropagation(); prevImage(); }}
-            className="absolute left-4 sm:left-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute left-4 sm:left-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Previous"
           >
             <ChevronLeft size={24} />
@@ -296,7 +297,7 @@ function PearlWorkPage() {
           {/* Right Arrow */}
           <button
             onClick={(e) => { e.stopPropagation(); nextImage(); }}
-            className="absolute right-4 sm:right-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute right-4 sm:right-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Next"
           >
             <ChevronRight size={24} />

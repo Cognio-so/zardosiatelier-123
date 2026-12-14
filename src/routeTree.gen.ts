@@ -16,14 +16,23 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CraftsmanshipRouteImport } from './routes/craftsmanship'
 import { Route as CrystalStoneRouteImport } from './routes/crystal-stone'
+import { Route as CurtainEmbroideryRouteImport } from './routes/curtain-embroidery'
+import { Route as EmbroideredHeadbandsRouteImport } from './routes/embroidered-headbands'
 import { Route as IndustriesRouteImport } from './routes/industries'
+import { Route as KaftanEmbroideryRouteImport } from './routes/kaftan-embroidery'
 import { Route as PearlWorkRouteImport } from './routes/pearl-work'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProcessRouteImport } from './routes/process'
 import { Route as ReshamZariRouteImport } from './routes/resham-zari'
 import { Route as SequinRouteImport } from './routes/sequin'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ShippingRouteImport } from './routes/shipping'
+import { Route as SiteMapRouteImport } from './routes/site-map'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ZardoziRouteImport } from './routes/zardozi'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminEnquiriesRouteImport } from './routes/admin/enquiries'
@@ -34,6 +43,8 @@ import { Route as AdminSeoRouteImport } from './routes/admin/seo'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as ExpertiseIndexRouteImport } from './routes/expertise.index'
+import { Route as ExpertiseSlugRouteImport } from './routes/expertise.$slug'
 import { Route as PortfolioCategoryRouteImport } from './routes/portfolio.$category'
 import { Route as ApiCmsPreviewRouteImport } from './routes/api.cms.preview'
 import { Route as ApiCmsRevalidateRouteImport } from './routes/api.cms.revalidate'
@@ -76,14 +87,34 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CraftsmanshipRoute = CraftsmanshipRouteImport.update({
+  id: '/craftsmanship',
+  path: '/craftsmanship',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CrystalStoneRoute = CrystalStoneRouteImport.update({
   id: '/crystal-stone',
   path: '/crystal-stone',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CurtainEmbroideryRoute = CurtainEmbroideryRouteImport.update({
+  id: '/curtain-embroidery',
+  path: '/curtain-embroidery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmbroideredHeadbandsRoute = EmbroideredHeadbandsRouteImport.update({
+  id: '/embroidered-headbands',
+  path: '/embroidered-headbands',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndustriesRoute = IndustriesRouteImport.update({
   id: '/industries',
   path: '/industries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KaftanEmbroideryRoute = KaftanEmbroideryRouteImport.update({
+  id: '/kaftan-embroidery',
+  path: '/kaftan-embroidery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PearlWorkRoute = PearlWorkRouteImport.update({
@@ -94,6 +125,11 @@ const PearlWorkRoute = PearlWorkRouteImport.update({
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProcessRoute = ProcessRouteImport.update({
@@ -111,9 +147,29 @@ const SequinRoute = SequinRouteImport.update({
   path: '/sequin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingRoute = ShippingRouteImport.update({
+  id: '/shipping',
+  path: '/shipping',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteMapRoute = SiteMapRouteImport.update({
+  id: '/site-map',
+  path: '/site-map',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZardoziRoute = ZardoziRouteImport.update({
@@ -166,6 +222,16 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
+const ExpertiseIndexRoute = ExpertiseIndexRouteImport.update({
+  id: '/expertise/',
+  path: '/expertise/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertiseSlugRoute = ExpertiseSlugRouteImport.update({
+  id: '/expertise/$slug',
+  path: '/expertise/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortfolioCategoryRoute = PortfolioCategoryRouteImport.update({
   id: '/$category',
   path: '/$category',
@@ -205,14 +271,23 @@ export interface FileRoutesByFullPath {
   '/admin-login': typeof AdminLoginRoute
   '/blog': typeof BlogRouteWithChildren
   '/contact': typeof ContactRoute
+  '/craftsmanship': typeof CraftsmanshipRoute
   '/crystal-stone': typeof CrystalStoneRoute
+  '/curtain-embroidery': typeof CurtainEmbroideryRoute
+  '/embroidered-headbands': typeof EmbroideredHeadbandsRoute
   '/industries': typeof IndustriesRoute
+  '/kaftan-embroidery': typeof KaftanEmbroideryRoute
   '/pearl-work': typeof PearlWorkRoute
   '/portfolio': typeof PortfolioRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/process': typeof ProcessRoute
   '/resham-zari': typeof ReshamZariRoute
   '/sequin': typeof SequinRoute
+  '/services': typeof ServicesRoute
+  '/shipping': typeof ShippingRoute
+  '/site-map': typeof SiteMapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/zardozi': typeof ZardoziRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/gallery': typeof AdminGalleryRoute
@@ -222,8 +297,10 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/expertise/$slug': typeof ExpertiseSlugRoute
   '/portfolio/$category': typeof PortfolioCategoryRoute
   '/admin/': typeof AdminIndexRoute
+  '/expertise/': typeof ExpertiseIndexRoute
   '/api/cms/preview': typeof ApiCmsPreviewRouteWithChildren
   '/api/cms/revalidate': typeof ApiCmsRevalidateRoute
   '/portfolio/item/$id': typeof PortfolioItemIdRoute
@@ -237,14 +314,23 @@ export interface FileRoutesByTo {
   '/admin-login': typeof AdminLoginRoute
   '/blog': typeof BlogRouteWithChildren
   '/contact': typeof ContactRoute
+  '/craftsmanship': typeof CraftsmanshipRoute
   '/crystal-stone': typeof CrystalStoneRoute
+  '/curtain-embroidery': typeof CurtainEmbroideryRoute
+  '/embroidered-headbands': typeof EmbroideredHeadbandsRoute
   '/industries': typeof IndustriesRoute
+  '/kaftan-embroidery': typeof KaftanEmbroideryRoute
   '/pearl-work': typeof PearlWorkRoute
   '/portfolio': typeof PortfolioRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/process': typeof ProcessRoute
   '/resham-zari': typeof ReshamZariRoute
   '/sequin': typeof SequinRoute
+  '/services': typeof ServicesRoute
+  '/shipping': typeof ShippingRoute
+  '/site-map': typeof SiteMapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/zardozi': typeof ZardoziRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/gallery': typeof AdminGalleryRoute
@@ -254,8 +340,10 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/expertise/$slug': typeof ExpertiseSlugRoute
   '/portfolio/$category': typeof PortfolioCategoryRoute
   '/admin': typeof AdminIndexRoute
+  '/expertise': typeof ExpertiseIndexRoute
   '/api/cms/preview': typeof ApiCmsPreviewRouteWithChildren
   '/api/cms/revalidate': typeof ApiCmsRevalidateRoute
   '/portfolio/item/$id': typeof PortfolioItemIdRoute
@@ -271,14 +359,23 @@ export interface FileRoutesById {
   '/admin-login': typeof AdminLoginRoute
   '/blog': typeof BlogRouteWithChildren
   '/contact': typeof ContactRoute
+  '/craftsmanship': typeof CraftsmanshipRoute
   '/crystal-stone': typeof CrystalStoneRoute
+  '/curtain-embroidery': typeof CurtainEmbroideryRoute
+  '/embroidered-headbands': typeof EmbroideredHeadbandsRoute
   '/industries': typeof IndustriesRoute
+  '/kaftan-embroidery': typeof KaftanEmbroideryRoute
   '/pearl-work': typeof PearlWorkRoute
   '/portfolio': typeof PortfolioRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/process': typeof ProcessRoute
   '/resham-zari': typeof ReshamZariRoute
   '/sequin': typeof SequinRoute
+  '/services': typeof ServicesRoute
+  '/shipping': typeof ShippingRoute
+  '/site-map': typeof SiteMapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/zardozi': typeof ZardoziRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/gallery': typeof AdminGalleryRoute
@@ -288,8 +385,10 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/expertise/$slug': typeof ExpertiseSlugRoute
   '/portfolio/$category': typeof PortfolioCategoryRoute
   '/admin/': typeof AdminIndexRoute
+  '/expertise/': typeof ExpertiseIndexRoute
   '/api/cms/preview': typeof ApiCmsPreviewRouteWithChildren
   '/api/cms/revalidate': typeof ApiCmsRevalidateRoute
   '/portfolio/item/$id': typeof PortfolioItemIdRoute
@@ -306,14 +405,23 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/blog'
     | '/contact'
+    | '/craftsmanship'
     | '/crystal-stone'
+    | '/curtain-embroidery'
+    | '/embroidered-headbands'
     | '/industries'
+    | '/kaftan-embroidery'
     | '/pearl-work'
     | '/portfolio'
+    | '/privacy'
     | '/process'
     | '/resham-zari'
     | '/sequin'
+    | '/services'
+    | '/shipping'
+    | '/site-map'
     | '/sitemap.xml'
+    | '/terms'
     | '/zardozi'
     | '/admin/enquiries'
     | '/admin/gallery'
@@ -323,8 +431,10 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/users'
     | '/blog/$slug'
+    | '/expertise/$slug'
     | '/portfolio/$category'
     | '/admin/'
+    | '/expertise/'
     | '/api/cms/preview'
     | '/api/cms/revalidate'
     | '/portfolio/item/$id'
@@ -338,14 +448,23 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/blog'
     | '/contact'
+    | '/craftsmanship'
     | '/crystal-stone'
+    | '/curtain-embroidery'
+    | '/embroidered-headbands'
     | '/industries'
+    | '/kaftan-embroidery'
     | '/pearl-work'
     | '/portfolio'
+    | '/privacy'
     | '/process'
     | '/resham-zari'
     | '/sequin'
+    | '/services'
+    | '/shipping'
+    | '/site-map'
     | '/sitemap.xml'
+    | '/terms'
     | '/zardozi'
     | '/admin/enquiries'
     | '/admin/gallery'
@@ -355,8 +474,10 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/users'
     | '/blog/$slug'
+    | '/expertise/$slug'
     | '/portfolio/$category'
     | '/admin'
+    | '/expertise'
     | '/api/cms/preview'
     | '/api/cms/revalidate'
     | '/portfolio/item/$id'
@@ -371,14 +492,23 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/blog'
     | '/contact'
+    | '/craftsmanship'
     | '/crystal-stone'
+    | '/curtain-embroidery'
+    | '/embroidered-headbands'
     | '/industries'
+    | '/kaftan-embroidery'
     | '/pearl-work'
     | '/portfolio'
+    | '/privacy'
     | '/process'
     | '/resham-zari'
     | '/sequin'
+    | '/services'
+    | '/shipping'
+    | '/site-map'
     | '/sitemap.xml'
+    | '/terms'
     | '/zardozi'
     | '/admin/enquiries'
     | '/admin/gallery'
@@ -388,8 +518,10 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/users'
     | '/blog/$slug'
+    | '/expertise/$slug'
     | '/portfolio/$category'
     | '/admin/'
+    | '/expertise/'
     | '/api/cms/preview'
     | '/api/cms/revalidate'
     | '/portfolio/item/$id'
@@ -405,15 +537,26 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   BlogRoute: typeof BlogRouteWithChildren
   ContactRoute: typeof ContactRoute
+  CraftsmanshipRoute: typeof CraftsmanshipRoute
   CrystalStoneRoute: typeof CrystalStoneRoute
+  CurtainEmbroideryRoute: typeof CurtainEmbroideryRoute
+  EmbroideredHeadbandsRoute: typeof EmbroideredHeadbandsRoute
   IndustriesRoute: typeof IndustriesRoute
+  KaftanEmbroideryRoute: typeof KaftanEmbroideryRoute
   PearlWorkRoute: typeof PearlWorkRoute
   PortfolioRoute: typeof PortfolioRouteWithChildren
+  PrivacyRoute: typeof PrivacyRoute
   ProcessRoute: typeof ProcessRoute
   ReshamZariRoute: typeof ReshamZariRoute
   SequinRoute: typeof SequinRoute
+  ServicesRoute: typeof ServicesRoute
+  ShippingRoute: typeof ShippingRoute
+  SiteMapRoute: typeof SiteMapRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
   ZardoziRoute: typeof ZardoziRoute
+  ExpertiseSlugRoute: typeof ExpertiseSlugRoute
+  ExpertiseIndexRoute: typeof ExpertiseIndexRoute
   ApiCmsPreviewRoute: typeof ApiCmsPreviewRouteWithChildren
   ApiCmsRevalidateRoute: typeof ApiCmsRevalidateRoute
   PreviewPostsIdRoute: typeof PreviewPostsIdRoute
@@ -470,6 +613,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/craftsmanship': {
+      id: '/craftsmanship'
+      path: '/craftsmanship'
+      fullPath: '/craftsmanship'
+      preLoaderRoute: typeof CraftsmanshipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/crystal-stone': {
       id: '/crystal-stone'
       path: '/crystal-stone'
@@ -477,11 +627,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CrystalStoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/curtain-embroidery': {
+      id: '/curtain-embroidery'
+      path: '/curtain-embroidery'
+      fullPath: '/curtain-embroidery'
+      preLoaderRoute: typeof CurtainEmbroideryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/embroidered-headbands': {
+      id: '/embroidered-headbands'
+      path: '/embroidered-headbands'
+      fullPath: '/embroidered-headbands'
+      preLoaderRoute: typeof EmbroideredHeadbandsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/industries': {
       id: '/industries'
       path: '/industries'
       fullPath: '/industries'
       preLoaderRoute: typeof IndustriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kaftan-embroidery': {
+      id: '/kaftan-embroidery'
+      path: '/kaftan-embroidery'
+      fullPath: '/kaftan-embroidery'
+      preLoaderRoute: typeof KaftanEmbroideryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pearl-work': {
@@ -496,6 +667,13 @@ declare module '@tanstack/react-router' {
       path: '/portfolio'
       fullPath: '/portfolio'
       preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/process': {
@@ -519,11 +697,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SequinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping': {
+      id: '/shipping'
+      path: '/shipping'
+      fullPath: '/shipping'
+      preLoaderRoute: typeof ShippingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site-map': {
+      id: '/site-map'
+      path: '/site-map'
+      fullPath: '/site-map'
+      preLoaderRoute: typeof SiteMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zardozi': {
@@ -595,6 +801,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof BlogRoute
+    }
+    '/expertise/': {
+      id: '/expertise/'
+      path: '/expertise'
+      fullPath: '/expertise/'
+      preLoaderRoute: typeof ExpertiseIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expertise/$slug': {
+      id: '/expertise/$slug'
+      path: '/expertise/$slug'
+      fullPath: '/expertise/$slug'
+      preLoaderRoute: typeof ExpertiseSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/portfolio/$category': {
       id: '/portfolio/$category'
@@ -709,15 +929,26 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   BlogRoute: BlogRouteWithChildren,
   ContactRoute: ContactRoute,
+  CraftsmanshipRoute: CraftsmanshipRoute,
   CrystalStoneRoute: CrystalStoneRoute,
+  CurtainEmbroideryRoute: CurtainEmbroideryRoute,
+  EmbroideredHeadbandsRoute: EmbroideredHeadbandsRoute,
   IndustriesRoute: IndustriesRoute,
+  KaftanEmbroideryRoute: KaftanEmbroideryRoute,
   PearlWorkRoute: PearlWorkRoute,
   PortfolioRoute: PortfolioRouteWithChildren,
+  PrivacyRoute: PrivacyRoute,
   ProcessRoute: ProcessRoute,
   ReshamZariRoute: ReshamZariRoute,
   SequinRoute: SequinRoute,
+  ServicesRoute: ServicesRoute,
+  ShippingRoute: ShippingRoute,
+  SiteMapRoute: SiteMapRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
   ZardoziRoute: ZardoziRoute,
+  ExpertiseSlugRoute: ExpertiseSlugRoute,
+  ExpertiseIndexRoute: ExpertiseIndexRoute,
   ApiCmsPreviewRoute: ApiCmsPreviewRouteWithChildren,
   ApiCmsRevalidateRoute: ApiCmsRevalidateRoute,
   PreviewPostsIdRoute: PreviewPostsIdRoute,

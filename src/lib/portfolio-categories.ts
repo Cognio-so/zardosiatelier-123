@@ -106,3 +106,37 @@ export function categoryBySlug(slug: string) {
   return portfolioCategories.find((category) => category.slug === slug);
 }
 
+
+export const applicationFilters = ["Couture", "Fashion", "Accessories", "Textiles", "Motifs"] as const;
+export type Application = (typeof applicationFilters)[number];
+
+// Built-in gallery images with a known application, keyed by file id.
+const assetApplications: Record<string, Application> = {
+  "portfolio-1": "Fashion",
+  "portfolio-2": "Fashion",
+  "portfolio-3": "Accessories",
+  "portfolio-4": "Couture",
+  "portfolio-6": "Couture",
+  "collection-bridal": "Couture",
+  "collection-gown": "Couture",
+  "collection-handbag": "Accessories",
+  "resham-zari-card": "Fashion",
+  "resham-zari-card-opt": "Fashion",
+  "zardozi-paisley": "Motifs",
+  "zardozi-paisley-opt": "Motifs",
+};
+
+/** Returns null when the application is not known, rather than guessing. */
+export function applicationFor(item: { id: string; tag: string }): Application | null {
+  const id = item.id.replace(/^default-/, "");
+  return (
+    assetApplications[id] ??
+    applicationFilters.find((name) => item.tag.toLowerCase().includes(name.toLowerCase())) ??
+    null
+  );
+}
+
+/** Generated or staged imagery that must not be presented as completed client work. */
+export function isInspirationImage(item: { id: string }) {
+  return /^(default-)?(portfolio|collection|technique)-/.test(item.id);
+}

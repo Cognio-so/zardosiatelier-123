@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell, CTABand } from "@/components/site/PageShell";
@@ -30,16 +31,16 @@ import c20 from "@/assets/crystal-20.jpeg";
 import c21 from "@/assets/crystal-21.jpeg";
 
 export const Route = createFileRoute("/crystal-stone")({
-  head: () => ({
-    meta: [
-      { title: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      { name: "description", content: "Zardosi Atelier creates luxury handcrafted Zardozi, Resham, Crystal, Pearl, and Sequin embroidery for couture fashion, bridal collections, designer labels, and premium global export." },
-      { property: "og:title", content: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      { property: "og:url", content: "https://www.zardosiatelier.com/crystal-stone" },
-      { property: "og:image", content: "https://www.zardosiatelier.com/icon-512.png" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.zardosiatelier.com/crystal-stone" }],
-  }),
+  head: () =>
+    pageHead({
+      title: "Crystal & Stone Embroidery Gallery | Zardosi Atelier",
+      description: "Examples of hand-set crystal and stone embellishment from Zardosi Atelier.",
+      path: "/crystal-stone",
+      crumbs: [
+        { name: "Craftsmanship", path: "/craftsmanship" },
+        { name: "Crystal & Stone Embroidery Gallery", path: "/crystal-stone" },
+      ],
+    }),
   component: CrystalStonePage,
 });
 
@@ -144,21 +145,21 @@ function CrystalStonePage() {
           }}
         />
         {/* Gold bottom line */}
-        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#C9A84C]/40 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#AD9367]/40 to-transparent" />
 
         <div className="relative z-10 w-full px-6 py-24 text-center">
           <Reveal>
             {/* Gem ornament */}
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="h-[1px] w-16 bg-[#C9A84C]/50" />
+              <div className="h-[1px] w-16 bg-[#AD9367]/50" />
               <div
                 className="w-2 h-2 rotate-45"
-                style={{ background: "#C9A84C" }}
+                style={{ background: "#AD9367" }}
               />
-              <div className="h-[1px] w-16 bg-[#C9A84C]/50" />
+              <div className="h-[1px] w-16 bg-[#AD9367]/50" />
             </div>
 
-            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.55em] mb-4 text-[#C9A84C]">
+            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.55em] mb-4 text-[#AD9367]">
               Embroidery Technique
             </span>
             <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl text-white tracking-wide mb-4 leading-[1.05]">
@@ -174,7 +175,7 @@ function CrystalStonePage() {
             <div className="flex flex-wrap items-center justify-center gap-10 sm:gap-16 mb-10">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
-                  <p className="font-serif text-3xl sm:text-4xl text-[#C9A84C]">{s.value}</p>
+                  <p className="font-serif text-3xl sm:text-4xl text-[#AD9367]">{s.value}</p>
                   <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.3em] text-white/40">{s.label}</p>
                 </div>
               ))}
@@ -184,7 +185,7 @@ function CrystalStonePage() {
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
                 to="/contact"
-                className="border bg-[#C9A84C] border-[#C9A84C] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-[#120c09] transition hover:bg-transparent hover:text-[#C9A84C]"
+                className="border bg-[#AD9367] border-[#AD9367] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-[#120c09] transition hover:bg-transparent hover:text-[#AD9367]"
               >
                 Request Swatches
               </Link>
@@ -204,7 +205,7 @@ function CrystalStonePage() {
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
           <Reveal>
             <div className="text-center mb-12">
-              <span className="text-[10px] font-bold uppercase tracking-[0.45em] text-[#C9A84C] block mb-3">
+              <span className="text-[10px] font-bold uppercase tracking-[0.45em] text-[#AD9367] block mb-3">
                 Our Gallery
               </span>
               <h2 className="font-serif text-4xl sm:text-5xl text-[#1A110B] mb-3">
@@ -244,7 +245,7 @@ function CrystalStonePage() {
                       <span className="text-[9px] font-bold uppercase tracking-[0.35em] text-white">View Detail</span>
                     </div>
                     {/* Gold bottom sweep */}
-                    <div className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-500 group-hover:w-full bg-[#C9A84C]" />
+                    <div className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-500 group-hover:w-full bg-[#AD9367]" />
                   </div>
                 </Lens>
                 </button>
@@ -268,7 +269,7 @@ function CrystalStonePage() {
             <div className="grid gap-12 md:grid-cols-2 items-center">
               {/* Text side */}
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.45em] text-[#C9A84C] block mb-3">
+                <span className="text-[10px] font-bold uppercase tracking-[0.45em] text-[#AD9367] block mb-3">
                   Our Process
                 </span>
                 <h3 className="font-serif text-3xl sm:text-4xl mb-6 leading-[1.1]">
@@ -284,7 +285,7 @@ function CrystalStonePage() {
                     <li key={f} className="flex items-center gap-3">
                       <span
                         className="shrink-0 w-1.5 h-1.5 rotate-45 inline-block"
-                        style={{ background: "#C9A84C" }}
+                        style={{ background: "#AD9367" }}
                       />
                       <span className="text-[13px] font-semibold tracking-wide text-white/85">{f}</span>
                     </li>
@@ -327,7 +328,7 @@ function CrystalStonePage() {
           {/* Close */}
           <button
             onClick={closeLightbox}
-            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Close"
           >
             <X size={20} />
@@ -348,7 +349,7 @@ function CrystalStonePage() {
                 style={{
                   width: i === lightbox ? "18px" : "5px",
                   height: "5px",
-                  backgroundColor: i === lightbox ? "#C9A84C" : "rgba(255,255,255,0.25)",
+                  backgroundColor: i === lightbox ? "#AD9367" : "rgba(255,255,255,0.25)",
                 }}
                 aria-label={`Image ${i + 1}`}
               />
@@ -358,7 +359,7 @@ function CrystalStonePage() {
           {/* Left Arrow */}
           <button
             onClick={(e) => { e.stopPropagation(); prevImage(); }}
-            className="absolute left-4 sm:left-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute left-4 sm:left-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Previous"
           >
             <ChevronLeft size={24} />
@@ -385,7 +386,7 @@ function CrystalStonePage() {
           {/* Right Arrow */}
           <button
             onClick={(e) => { e.stopPropagation(); nextImage(); }}
-            className="absolute right-4 sm:right-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute right-4 sm:right-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/80 transition hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Next"
           >
             <ChevronRight size={24} />

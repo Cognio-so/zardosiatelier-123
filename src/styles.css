@@ -1541,13 +1541,13 @@
 :root {
   --radius: 0.25rem;
 
-  --ivory: oklch(0.985 0.005 85);
-  --champagne: oklch(0.96 0.012 80);
-  --linen: oklch(0.945 0.018 78);
-  --gold: oklch(0.72 0.085 75);
-  --gold-soft: oklch(0.84 0.055 80);
-  --ink: oklch(0.165 0.008 60);
-  --ink-soft: oklch(0.22 0.01 60);
+  --ivory: #f6f3ec;
+  --champagne: #efeadf;
+  --linen: #e4dccd;
+  --gold: #ad9367;
+  --gold-soft: #cdb88f;
+  --ink: #191917;
+  --ink-soft: #454139;
 
   --background: var(--ivory);
   --foreground: var(--ink);
@@ -2596,7 +2596,7 @@
 
 /* Responsive luxury typography system */
 :root {
-  --font-heading: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-heading: "Cormorant Garamond", Georgia, serif;
   --font-brand: "Cormorant Garamond", Georgia, serif;
   --type-hero: clamp(42px, 6vw, 72px);
   --type-page-title: clamp(34px, 5vw, 56px);
@@ -3368,4 +3368,42 @@ header a:hover::after {
     width: 13px;
     height: 13px;
   }
+}
+
+/* Antique gold is too light for small text on ivory, so eyebrows use a deeper shade. */
+main .eyebrow:not([class*="!text-"]) {
+  color: #7a6440;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Homepage hero in the approved palette. */
+.za-hero .za-hero__eyebrow,
+.za-hero .za-hero__heading-em {
+  color: #cdb88f;
+}
+
+.za-hero .za-hero__btn--primary,
+.za-hero .za-hero__btn--primary:hover {
+  background: #ad9367;
+  color: #191917;
 }

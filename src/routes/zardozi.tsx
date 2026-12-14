@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell, CTABand } from "@/components/site/PageShell";
@@ -46,16 +47,16 @@ import z36 from "@/assets/zardozi-36.jpeg";
 import z37 from "@/assets/zardozi-37.jpeg";
 
 export const Route = createFileRoute("/zardozi")({
-  head: () => ({
-    meta: [
-      { title: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      { name: "description", content: "Zardosi Atelier creates luxury handcrafted Zardozi, Resham, Crystal, Pearl, and Sequin embroidery for couture fashion, bridal collections, designer labels, and premium global export." },
-      { property: "og:title", content: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      { property: "og:url", content: "https://www.zardosiatelier.com/zardozi" },
-      { property: "og:image", content: "https://www.zardosiatelier.com/icon-512.png" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.zardosiatelier.com/zardozi" }],
-  }),
+  head: () =>
+    pageHead({
+      title: "Zardozi Embroidery Gallery | Zardosi Atelier",
+      description: "Examples of Zardozi metallic threadwork from Zardosi Atelier, a hand embroidery atelier in India.",
+      path: "/zardozi",
+      crumbs: [
+        { name: "Craftsmanship", path: "/craftsmanship" },
+        { name: "Zardozi Embroidery Gallery", path: "/zardozi" },
+      ],
+    }),
   component: ZardoziPage,
 });
 
@@ -160,25 +161,25 @@ function ZardoziPage() {
           background: "linear-gradient(135deg, rgba(13,10,7,0.88) 0%, rgba(13,10,7,0.56) 48%, rgba(13,10,7,0.88) 100%)"
         }} />
         {/* Gold border lines */}
-        <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: "linear-gradient(to bottom, transparent, #C9A84C, transparent)" }} />
-        <div className="absolute right-0 top-0 bottom-0 w-[3px]" style={{ background: "linear-gradient(to bottom, transparent, #C9A84C, transparent)" }} />
+        <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: "linear-gradient(to bottom, transparent, #AD9367, transparent)" }} />
+        <div className="absolute right-0 top-0 bottom-0 w-[3px]" style={{ background: "linear-gradient(to bottom, transparent, #AD9367, transparent)" }} />
 
         <div className="relative z-10 w-full px-6 py-24 text-center">
           <Reveal>
             {/* Decorative element */}
             <div className="flex items-center justify-center gap-4 mb-6">
-              <div className="h-px w-16 bg-gradient-to-r from-transparent to-[#C9A84C]" />
-              <div className="w-2 h-2 rotate-45 border border-[#C9A84C]" />
-              <div className="h-px w-16 bg-gradient-to-l from-transparent to-[#C9A84C]" />
+              <div className="h-px w-16 bg-gradient-to-r from-transparent to-[#AD9367]" />
+              <div className="w-2 h-2 rotate-45 border border-[#AD9367]" />
+              <div className="h-px w-16 bg-gradient-to-l from-transparent to-[#AD9367]" />
             </div>
 
-            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.55em] mb-5" style={{ color: "#C9A84C" }}>
+            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.55em] mb-5" style={{ color: "#AD9367" }}>
               Embroidery Technique
             </span>
             <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl text-white tracking-wide mb-5">
               Zardozi
             </h1>
-            <p className="font-serif italic text-2xl sm:text-3xl mb-6" style={{ color: "#C9A84C" }}>
+            <p className="font-serif italic text-2xl sm:text-3xl mb-6" style={{ color: "#AD9367" }}>
               The Art of Metallic Gold
             </p>
             <p className="mx-auto max-w-[56ch] text-base font-medium leading-relaxed text-white/70 sm:text-lg mb-10">
@@ -190,14 +191,14 @@ function ZardoziPage() {
             <div className="flex flex-wrap items-center justify-center gap-12 mb-10">
               {stats.map((s) => (
                 <div key={s.label} className="text-center">
-                  <p className="font-serif text-4xl" style={{ color: "#C9A84C" }}>{s.value}</p>
+                  <p className="font-serif text-4xl" style={{ color: "#AD9367" }}>{s.value}</p>
                   <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.3em] text-white/50">{s.label}</p>
                 </div>
               ))}
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link to="/contact" className="border bg-[#C9A84C] border-[#C9A84C] px-10 py-4 text-[10px] font-bold uppercase tracking-[0.35em] text-[#0d0a07] transition-all duration-300 hover:bg-transparent hover:text-[#C9A84C]">
+              <Link to="/contact" className="border bg-[#AD9367] border-[#AD9367] px-10 py-4 text-[10px] font-bold uppercase tracking-[0.35em] text-[#0d0a07] transition-all duration-300 hover:bg-transparent hover:text-[#AD9367]">
                 Request Zardozi Sampling
               </Link>
               <Link to="/" className="border border-white/25 px-10 py-4 text-[10px] font-bold uppercase tracking-[0.35em] text-white/70 transition-all duration-300 hover:border-white hover:text-white">
@@ -216,11 +217,11 @@ function ZardoziPage() {
           <Reveal>
             <div className="flex flex-col items-center text-center mb-12">
               <div className="flex items-center gap-4 mb-4">
-                <div className="h-px w-12 bg-[#C9A84C]" />
-                <div className="w-1.5 h-1.5 rotate-45 bg-[#C9A84C]" />
-                <div className="h-px w-12 bg-[#C9A84C]" />
+                <div className="h-px w-12 bg-[#AD9367]" />
+                <div className="w-1.5 h-1.5 rotate-45 bg-[#AD9367]" />
+                <div className="h-px w-12 bg-[#AD9367]" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-[#C9A84C] mb-3">Gallery</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-[#AD9367] mb-3">Gallery</span>
               <h2 className="font-serif text-4xl sm:text-5xl text-[#1A1008] mb-4">
                 The craft, thread by thread.
               </h2>
@@ -256,7 +257,7 @@ function ZardoziPage() {
                     </div>
                     {/* Gold bottom accent */}
                     <div className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-600 group-hover:w-full"
-                      style={{ backgroundColor: "#C9A84C" }} />
+                      style={{ backgroundColor: "#AD9367" }} />
                   </div>
                 </Lens>
                 </button>
@@ -277,8 +278,8 @@ function ZardoziPage() {
             <div className="grid gap-12 lg:grid-cols-2 lg:gap-24 items-start">
               <div>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="h-px w-8 bg-[#C9A84C]" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.45em]" style={{ color: "#C9A84C" }}>The Heritage</span>
+                  <div className="h-px w-8 bg-[#AD9367]" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.45em]" style={{ color: "#AD9367" }}>The Heritage</span>
                 </div>
                 <h2 className="font-serif text-4xl sm:text-5xl leading-tight mb-6">
                   A craft born in the courts of the Mughal Empire.
@@ -291,7 +292,7 @@ function ZardoziPage() {
                     { label: "Fabric", value: "Silk, Velvet, Organza" },
                   ].map((item) => (
                     <div key={item.label} className="border border-white/10 p-4">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#C9A84C] mb-1">{item.label}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#AD9367] mb-1">{item.label}</p>
                       <p className="text-sm font-medium text-white/80">{item.value}</p>
                     </div>
                   ))}
@@ -313,8 +314,8 @@ function ZardoziPage() {
                 </p>
                 <Link
                   to="/contact"
-                  className="mt-2 inline-block border border-[#C9A84C] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] transition-all duration-300 hover:bg-[#C9A84C] hover:text-[#0d0a07]"
-                  style={{ color: "#C9A84C" }}
+                  className="mt-2 inline-block border border-[#AD9367] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] transition-all duration-300 hover:bg-[#AD9367] hover:text-[#0d0a07]"
+                  style={{ color: "#AD9367" }}
                 >
                   Commission a Piece
                 </Link>
@@ -336,7 +337,7 @@ function ZardoziPage() {
           {/* Close */}
           <button
             onClick={closeLightbox}
-            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center border border-white/15 text-white/70 transition-all duration-300 hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center border border-white/15 text-white/70 transition-all duration-300 hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Close"
           >
             <X size={20} />
@@ -357,7 +358,7 @@ function ZardoziPage() {
                 style={{
                   width: i === lightbox ? "20px" : "6px",
                   height: "6px",
-                  backgroundColor: i === lightbox ? "#C9A84C" : "rgba(255,255,255,0.3)",
+                  backgroundColor: i === lightbox ? "#AD9367" : "rgba(255,255,255,0.3)",
                 }}
                 aria-label={`Go to image ${i + 1}`}
               />
@@ -367,7 +368,7 @@ function ZardoziPage() {
           {/* Prev */}
           <button
             onClick={(e) => { e.stopPropagation(); prevImage(); }}
-            className="absolute left-4 sm:left-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/70 transition-all duration-300 hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute left-4 sm:left-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/70 transition-all duration-300 hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Previous image"
           >
             <ChevronLeft size={24} />
@@ -394,7 +395,7 @@ function ZardoziPage() {
           {/* Next */}
           <button
             onClick={(e) => { e.stopPropagation(); nextImage(); }}
-            className="absolute right-4 sm:right-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/70 transition-all duration-300 hover:border-[#C9A84C] hover:text-[#C9A84C]"
+            className="absolute right-4 sm:right-8 flex h-12 w-12 items-center justify-center border border-white/15 text-white/70 transition-all duration-300 hover:border-[#AD9367] hover:text-[#AD9367]"
             aria-label="Next image"
           >
             <ChevronRight size={24} />

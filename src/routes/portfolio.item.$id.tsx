@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { PageShell, CTABand } from "@/components/site/PageShell";
+import { PageShell } from "@/components/site/PageShell";
 import { Reveal } from "@/components/site/Reveal";
+import { Buttons, ClosingCta } from "@/components/site/Blocks";
 import { getPortfolioItems } from "@/lib/portfolio-admin";
-import { categoryForTag } from "@/lib/portfolio-categories";
+import { applicationFor, categoryForTag, isInspirationImage } from "@/lib/portfolio-categories";
 
 export const Route = createFileRoute("/portfolio/item/$id")({
   head: () => ({
-    meta: [{ title: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" }],
+    meta: [{ title: "Portfolio Piece | Zardosi Atelier" }],
   }),
   component: PortfolioItemPage,
 });
@@ -54,13 +55,28 @@ function PortfolioItemPage() {
                   <div className="border border-gold/20 bg-ivory p-6 sm:p-8">
                     <span className="eyebrow">{item.tag}</span>
                     <h1 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl">{item.caption}</h1>
-                    <p className="mt-5 text-sm font-medium leading-7 text-ink-soft">
-                      Uploaded {new Date(item.uploadedAt).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </p>
+                    <dl className="mt-6 space-y-2 text-base">
+                      <div>
+                        <dt className="inline font-semibold">Technique: </dt>
+                        <dd className="inline">{category?.name ?? item.tag}</dd>
+                      </div>
+                      {applicationFor(item) && (
+                        <div>
+                          <dt className="inline font-semibold">Application: </dt>
+                          <dd className="inline">{applicationFor(item)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    {isInspirationImage(item) && (
+                      <p className="mt-4 text-base text-ink-soft">
+                        Inspiration image, not a completed client project.
+                      </p>
+                    )}
+                    <div className="mb-6">
+                      <Buttons
+                        items={[{ label: "Discuss a Similar Project", href: "/contact?type=project" }]}
+                      />
+                    </div>
                     {category && (
                       <a href={`/portfolio/${category.slug}`} className="gold-link mt-8 inline-block text-[10px] uppercase tracking-[0.3em]">
                         View all {category.name}
@@ -92,7 +108,7 @@ function PortfolioItemPage() {
           )}
         </div>
       </section>
-      <CTABand />
+      <ClosingCta />
     </PageShell>
   );
 }

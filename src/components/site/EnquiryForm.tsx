@@ -1,14 +1,12 @@
 import { useMemo, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { submitEnquiry } from "@/lib/contact-form.server";
 import { useRecaptchaV3 } from "@/hooks/useRecaptchaV3";
+import { trackEvent } from "@/lib/analytics";
+import { expertise, INQUIRY_TYPES } from "@/lib/site-content";
 
-type EnquiryFormProps = {
-  source: "contact-page" | "homepage";
-  variant: "contact" | "lead";
-  onSubmitted?: () => void;
-  submitLabel?: string;
-  className?: string;
-};
+const CONFIRMATION =
+  "Thank you for connecting with Zardosi Atelier. We have received your project inquiry. Our team will review your requirements and contact you to discuss the next steps.";
 
 function fileToDataUrl(file: File) {
   return new Promise<string>((resolve, reject) => {
@@ -26,20 +24,44 @@ function createNonce() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-function clean(value: FormDataEntryValue | null) {
-  return String(value ?? "").trim();
+const label = "mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft";
+const control = "w-full border border-ink/25 bg-white px-3 py-3 text-[16px] focus:border-gold";
+
+function Field({
+  name,
+  text,
+  type = "text",
+  required,
+  autoComplete,
+}: {
+  name: string;
+  text: string;
+  type?: string;
+  required?: boolean;
+  autoComplete?: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={`enquiry-${name}`} className={label}>
+        {text}
+        {required ? " *" : ""}
+      </label>
+      <input
+        id={`enquiry-${name}`}
+        name={name}
+        type={type}
+        required={required}
+        autoComplete={autoComplete}
+        maxLength={160}
+        className={control}
+      />
+    </div>
+  );
 }
 
-export function EnquiryForm({
-  source,
-  variant,
-  onSubmitted,
-  submitLabel,
-  className,
-}: EnquiryFormProps) {
+export function EnquiryForm({ defaultType }: { defaultType?: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [confirmationSent, setConfirmationSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submittedOnce = useRef(false);
   const { enabled: recaptchaEnabled, ready, error: recaptchaError, execute } = useRecaptchaV3();
@@ -52,24 +74,10 @@ export function EnquiryForm({
 
     const currentForm = event.currentTarget;
     setError(null);
-
     if (!currentForm.reportValidity()) return;
 
     const form = new FormData(currentForm);
-    const name = clean(form.get("name"));
-    const email = clean(form.get("email"));
-    const projectType = clean(form.get("subject"));
-    const projectBrief = clean(form.get("brief") ?? form.get("message"));
-
-    if (!name || !email || !projectBrief) {
-      setError("Please complete your name, email address, and project details.");
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+    const value = (name: string) => String(form.get(name) ?? "").trim();
 
     submittedOnce.current = true;
     setSubmitting(true);
@@ -92,15 +100,19 @@ export function EnquiryForm({
       const recaptchaToken = ready ? await execute("enquiry_submit") : "recaptcha-not-ready";
       const result = await submitEnquiry({
         data: {
-          source,
-          name,
-          brand: clean(form.get("brand")),
-          country: clean(form.get("country")),
-          email,
-          whatsapp: clean(form.get("whatsapp") ?? form.get("phone")),
-          projectType,
-          projectBrief,
-          honeypot: clean(form.get("website")),
+          source: "contact-page",
+          name: value("name"),
+          brand: value("brand"),
+          country: value("country"),
+          email: value("email"),
+          whatsapp: value("whatsapp"),
+          website: value("website"),
+          projectType: value("inquiryType"),
+          application: value("application"),
+          quantity: value("quantity"),
+          timeline: value("timeline"),
+          projectBrief: value("brief"),
+          honeypot: value("company_fax"),
           recaptchaToken,
           startedAt,
           formNonce,
@@ -114,16 +126,14 @@ export function EnquiryForm({
         throw new Error(result.error || "Failed to send inquiry. Please try again.");
       }
 
+      trackEvent("generate_lead", { inquiry_type: value("inquiryType") });
       setSubmitted(true);
-      setConfirmationSent(result.confirmationSent ?? false);
-      onSubmitted?.();
-      currentForm.reset();
     } catch (submissionError) {
       submittedOnce.current = false;
-      const message =
-        submissionError instanceof Error ? submissionError.message : "Failed to send inquiry.";
       console.error("Enquiry form submission failed:", submissionError);
-      setError(message);
+      setError(
+        submissionError instanceof Error ? submissionError.message : "Failed to send inquiry.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -131,170 +141,106 @@ export function EnquiryForm({
 
   if (submitted) {
     return (
-      <div className={className}>
-        <div className="border border-gold/20 bg-champagne p-8 text-center">
-          <span className="eyebrow">Inquiry Sent Successfully</span>
-          <h3 className="mt-4 font-serif text-3xl">Thank You</h3>
-          <p className="mt-3 text-sm text-ink-soft">
-            {confirmationSent
-              ? "We have received your inquiry and sent a confirmation email to your inbox."
-              : "We have received your inquiry. Our team will contact you soon."}
-          </p>
-        </div>
+      <div role="status" className="border border-gold bg-linen p-8">
+        <p className="leading-relaxed">{CONFIRMATION}</p>
       </div>
-    );
-  }
-
-  if (variant === "contact") {
-    return (
-      <form
-        className={className ?? "border border-gold/20 bg-champagne p-5 sm:p-8"}
-        onSubmit={handleSubmit}
-        noValidate
-      >
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {[
-            ["Full Name", "name", "text"],
-            ["Brand / Maison", "brand", "text"],
-            ["Country", "country", "text"],
-            ["Email", "email", "email"],
-            ["WhatsApp", "whatsapp", "text"],
-            ["Upload Design", "file", "file"],
-          ].map(([label, name, type]) => (
-            <div key={name}>
-              <label
-                htmlFor={`input-${variant}-${name}`}
-                className="mb-2 block text-[10px] font-bold uppercase tracking-[0.22em] text-ink-soft"
-              >
-                {label}
-              </label>
-              <input
-                id={`input-${variant}-${name}`}
-                name={name}
-                type={type}
-                required={
-                  type !== "file" && name !== "brand" && name !== "country" && name !== "whatsapp"
-                }
-                accept={type === "file" ? ".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" : undefined}
-                className="w-full border-b border-ink/25 bg-transparent py-2 text-[15px] font-medium transition-colors file:mr-3 file:border-0 file:bg-transparent file:text-[10px] file:uppercase file:tracking-[0.2em] file:text-gold focus:border-gold focus:outline-none"
-              />
-              {name === "file" ? (
-                <p className="mt-2 text-xs text-ink-soft">
-                  PDF, image, or Word document up to 3 MB.
-                </p>
-              ) : null}
-            </div>
-          ))}
-          <div className="hidden" aria-hidden="true">
-            <label htmlFor={`input-${variant}-website`}>Website</label>
-            <input
-              id={`input-${variant}-website`}
-              name="website"
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label
-              htmlFor={`input-${variant}-brief`}
-              className="mb-2 block text-[10px] font-bold uppercase tracking-[0.22em] text-ink-soft"
-            >
-              Project Brief
-            </label>
-            <textarea
-              id={`input-${variant}-brief`}
-              name="brief"
-              rows={4}
-              required
-              maxLength={4000}
-              className="w-full border-b border-ink/25 bg-transparent py-2 text-[15px] font-medium transition-colors focus:border-gold focus:outline-none"
-            />
-          </div>
-        </div>
-        {error ? <p className="mt-4 text-sm text-red-700">Failed to Send: {error}</p> : null}
-        {recaptchaEnabled && !ready && !error ? (
-          <p className="mt-4 text-xs text-ink-soft">Loading security check...</p>
-        ) : null}
-        {recaptchaError && !error ? (
-          <p className="mt-4 text-xs text-ink-soft">{recaptchaError}</p>
-        ) : null}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="mt-8 w-full border border-ink bg-ink px-8 py-4 text-[10px] font-bold uppercase tracking-[0.24em] text-ivory transition-colors hover:border-gold hover:bg-gold hover:text-[#120c09] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {submitting ? "Sending..." : (submitLabel ?? "Send Request")}
-        </button>
-      </form>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className={className ?? "space-y-6"} noValidate>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Full Name" name="name" />
-        <Field label="Email Address" name="email" type="email" />
-      </div>
-      <Field label="Project Type" name="subject" />
-      <div className="hidden" aria-hidden="true">
-        <label htmlFor={`input-${variant}-website`}>Website</label>
-        <input
-          id={`input-${variant}-website`}
-          name="website"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-        />
+    <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
+      <Field name="name" text="Name" required autoComplete="name" />
+      <Field name="brand" text="Brand" autoComplete="organization" />
+      <Field name="email" text="Business email" type="email" required autoComplete="email" />
+      <Field name="country" text="Country" required autoComplete="country-name" />
+      <Field name="website" text="Website (optional)" autoComplete="url" />
+      <Field name="whatsapp" text="Phone / WhatsApp (optional)" type="tel" autoComplete="tel" />
+      <div>
+        <label htmlFor="enquiry-inquiryType" className={label}>
+          Inquiry type *
+        </label>
+        <select
+          id="enquiry-inquiryType"
+          name="inquiryType"
+          required
+          defaultValue={defaultType ?? ""}
+          className={control}
+        >
+          <option value="" disabled>
+            Select
+          </option>
+          {INQUIRY_TYPES.map((type) => (
+            <option key={type}>{type}</option>
+          ))}
+        </select>
       </div>
       <div>
-        <label
-          htmlFor={`input-${variant}-message`}
-          className="mb-2 block text-[10px] uppercase tracking-[0.3em] text-ink-soft"
-        >
-          Project Details
+        <label htmlFor="enquiry-application" className={label}>
+          Application
+        </label>
+        <select id="enquiry-application" name="application" defaultValue="" className={control}>
+          <option value="">Select</option>
+          {expertise.map((item) => (
+            <option key={item.slug}>{item.name}</option>
+          ))}
+        </select>
+      </div>
+      <Field name="quantity" text="Estimated quantity" />
+      <Field name="timeline" text="Timeline" />
+      <div className="sm:col-span-2">
+        <label htmlFor="enquiry-brief" className={label}>
+          Project brief *
         </label>
         <textarea
-          id={`input-${variant}-message`}
-          name="message"
-          rows={4}
+          id="enquiry-brief"
+          name="brief"
+          rows={6}
           required
           maxLength={4000}
-          className="w-full resize-none border-b border-ink/15 bg-transparent py-2 text-sm outline-none transition focus:border-gold"
+          className={control}
         />
       </div>
-      {error ? <p className="text-sm text-red-700">Failed to Send: {error}</p> : null}
-      {recaptchaEnabled && !ready && !error ? (
-        <p className="text-xs text-ink-soft">Loading security check...</p>
-      ) : null}
-      {recaptchaError && !error ? <p className="text-xs text-ink-soft">{recaptchaError}</p> : null}
+      <div className="sm:col-span-2">
+        <label htmlFor="enquiry-file" className={label}>
+          Artwork (optional)
+        </label>
+        <input
+          id="enquiry-file"
+          name="file"
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
+          className={control}
+        />
+        <p className="mt-2 !text-[13px] text-ink-soft">PDF, image or Word document, up to 3 MB.</p>
+      </div>
+      {/* Spam trap: hidden from people, often filled in by bots. */}
+      <div className="hidden" aria-hidden="true">
+        <input name="company_fax" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+      <p className="!text-[13px] leading-6 text-ink-soft sm:col-span-2">
+        We use the details you send only to respond to your enquiry. See our{" "}
+        <Link to="/privacy" className="underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
+      {error && (
+        <p role="alert" className="text-red-700 sm:col-span-2">
+          {error}
+        </p>
+      )}
+      {recaptchaEnabled && !ready && !error && (
+        <p className="!text-[13px] sm:col-span-2">
+          {recaptchaError ?? "Loading security check..."}
+        </p>
+      )}
       <button
         type="submit"
         disabled={submitting}
-        className="w-full bg-ink px-8 py-4 text-[10px] uppercase tracking-[0.3em] text-ivory transition hover:bg-gold hover:text-[#120c09] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="border border-ink bg-ink px-8 py-4 text-[11px] font-bold uppercase tracking-[0.22em] text-ivory hover:bg-gold hover:text-ink disabled:opacity-60 sm:col-span-2"
       >
-        {submitting ? "Sending..." : (submitLabel ?? "Submit Inquiry")}
+        {submitting ? "Sending..." : "Start Your Project"}
       </button>
     </form>
-  );
-}
-
-function Field({ label, name, type = "text" }: { label: string; name: string; type?: string }) {
-  return (
-    <div>
-      <label
-        htmlFor={`field-${name}`}
-        className="mb-2 block text-[10px] uppercase tracking-[0.3em] text-ink-soft"
-      >
-        {label}
-      </label>
-      <input
-        id={`field-${name}`}
-        name={name}
-        type={type}
-        required
-        className="w-full border-b border-ink/15 bg-transparent py-2 text-sm outline-none transition focus:border-gold"
-      />
-    </div>
   );
 }

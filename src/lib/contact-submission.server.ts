@@ -18,6 +18,15 @@ const MAX_LINE_LENGTH = 160;
 const MAX_UA_LENGTH = 512;
 const MAX_FILE_NAME_LENGTH = 180;
 const RECAPTCHA_MIN_SCORE = Number(process.env.RECAPTCHA_MIN_SCORE ?? "0.5");
+const ATTACHMENT_SIGNATURES: Record<string, string> = {
+  pdf: "25504446",
+  png: "89504e47",
+  jpg: "ffd8ff",
+  jpeg: "ffd8ff",
+  webp: "52494646",
+  doc: "d0cf11e0",
+  docx: "504b0304",
+};
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS_REGEX = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
@@ -45,6 +54,10 @@ export const enquirySchema = z.object({
   email: z.string().email().max(MAX_LINE_LENGTH),
   whatsapp: z.string().max(MAX_LINE_LENGTH).optional().default(""),
   projectType: z.string().max(MAX_LINE_LENGTH).optional().default(""),
+  website: z.string().max(MAX_LINE_LENGTH).optional().default(""),
+  application: z.string().max(MAX_LINE_LENGTH).optional().default(""),
+  quantity: z.string().max(MAX_LINE_LENGTH).optional().default(""),
+  timeline: z.string().max(MAX_LINE_LENGTH).optional().default(""),
   projectBrief: z.string().min(1).max(MAX_BRIEF_LENGTH),
   honeypot: z.string().max(0).optional().default(""),
   recaptchaToken: z.string().optional().default(""),
@@ -244,12 +257,14 @@ function buildMessage(
   brand: string,
   country: string,
   brief: string,
+  extra: [string, string][],
 ) {
   const parts = [
     `Source: ${source}`,
     projectType ? `Project Type: ${projectType}` : "",
     brand ? `Brand: ${brand}` : "",
     country ? `Country: ${country}` : "",
+    ...extra.map(([label, value]) => (value ? `${label}: ${value}` : "")),
     "",
     brief,
   ].filter(Boolean);
@@ -267,6 +282,13 @@ function parseAttachment(data: EnquirySubmissionInput) {
   const fileType = sanitizeLine(data.fileType || matches[1], 120);
   const fileName = sanitizeFileName(data.fileName || "design-upload");
   const buffer = Buffer.from(matches[2], "base64");
+
+  // Check the file's own signature, not just the name or browser-reported type.
+  const extension = fileName.toLowerCase().split(".").pop() ?? "";
+  const signature = ATTACHMENT_SIGNATURES[extension];
+  if (!signature || !buffer.subarray(0, 4).toString("hex").startsWith(signature)) {
+    throw new Error("Please upload a PDF, PNG, JPG, WebP or Word file.");
+  }
 
   if (buffer.byteLength > MAX_ATTACHMENT_BYTES) {
     throw new Error("Attachment exceeds the 3 MB limit.");
@@ -335,6 +357,10 @@ export async function handleContactSubmission(data: EnquirySubmissionInput) {
   const email = sanitizeLine(data.email.toLowerCase(), MAX_LINE_LENGTH);
   const whatsapp = sanitizeLine(data.whatsapp ?? "", MAX_LINE_LENGTH);
   const projectType = sanitizeLine(data.projectType ?? "", MAX_LINE_LENGTH);
+  const website = sanitizeLine(data.website ?? "", MAX_LINE_LENGTH);
+  const application = sanitizeLine(data.application ?? "", MAX_LINE_LENGTH);
+  const quantity = sanitizeLine(data.quantity ?? "", MAX_LINE_LENGTH);
+  const timeline = sanitizeLine(data.timeline ?? "", MAX_LINE_LENGTH);
   const projectBrief = sanitizeParagraph(data.projectBrief, MAX_BRIEF_LENGTH);
 
   if (!validateBusinessEmail(email)) {
@@ -342,7 +368,7 @@ export async function handleContactSubmission(data: EnquirySubmissionInput) {
   }
 
   const fingerprintHash = sha256(
-    [name, brand, country, email, whatsapp, projectType, projectBrief].join("|"),
+    [name, brand, country, email, whatsapp, projectType, application, projectBrief].join("|"),
   );
   const ipHash = sha256(ipAddress || "unknown");
 
@@ -376,8 +402,17 @@ export async function handleContactSubmission(data: EnquirySubmissionInput) {
     whatsapp,
     phone: whatsapp,
     projectType,
+    website,
+    application,
+    quantity,
+    timeline,
     projectBrief,
-    message: buildMessage(data.source, projectType, brand, country, projectBrief),
+    message: buildMessage(data.source, projectType, brand, country, projectBrief, [
+      ["Website", website],
+      ["Application", application],
+      ["Estimated quantity", quantity],
+      ["Timeline", timeline],
+    ]),
     file: attachment
       ? {
           fileName: attachment.fileName,

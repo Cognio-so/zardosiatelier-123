@@ -20,6 +20,10 @@ export interface StoredEnquiry {
   whatsapp: string;
   phone: string;
   projectType: string;
+  website?: string;
+  application?: string;
+  quantity?: string;
+  timeline?: string;
   projectBrief: string;
   message: string;
   file?: EnquiryAttachment;

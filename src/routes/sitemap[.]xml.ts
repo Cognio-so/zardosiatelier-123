@@ -1,20 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { expertise, productPages } from "@/lib/site-content";
 import { getSitemapPostsInternal } from "@/lib/emdash-blog.server";
 
 const SITE = "https://www.zardosiatelier.com";
 const staticPaths = [
   "",
-  "/about",
-  "/portfolio",
+  "/expertise",
+  ...expertise.map((item) => `/expertise/${item.slug}`),
+  ...Object.values(productPages).map((page) => page.path),
+  "/craftsmanship",
   "/zardozi",
   "/sequin",
   "/crystal-stone",
   "/resham-zari",
   "/pearl-work",
-  "/industries",
-  "/process",
-  "/contact",
+  "/services",
+  "/portfolio",
+  "/about",
   "/blog",
+  "/contact",
+  "/site-map",
 ];
 
 function escapeXml(value: string) {

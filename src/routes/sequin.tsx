@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell, CTABand } from "@/components/site/PageShell";
@@ -15,16 +16,16 @@ import sequin5 from "@/assets/sequin-5.jpg";
 import sequin6 from "@/assets/sequin-6.jpg";
 
 export const Route = createFileRoute("/sequin")({
-  head: () => ({
-    meta: [
-      { title: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      { name: "description", content: "Zardosi Atelier creates luxury handcrafted Zardozi, Resham, Crystal, Pearl, and Sequin embroidery for couture fashion, bridal collections, designer labels, and premium global export." },
-      { property: "og:title", content: "Zardosi Atelier | Luxury Hand Embroidery & Export Atelier" },
-      { property: "og:url", content: "https://www.zardosiatelier.com/sequin" },
-      { property: "og:image", content: "https://www.zardosiatelier.com/icon-512.png" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.zardosiatelier.com/sequin" }],
-  }),
+  head: () =>
+    pageHead({
+      title: "Sequin Embroidery Gallery | Zardosi Atelier",
+      description: "Examples of hand-stitched sequin embroidery from Zardosi Atelier.",
+      path: "/sequin",
+      crumbs: [
+        { name: "Craftsmanship", path: "/craftsmanship" },
+        { name: "Sequin Embroidery Gallery", path: "/sequin" },
+      ],
+    }),
   component: SequinPage,
 });
 
@@ -69,13 +70,13 @@ function SequinPage() {
         <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(22,15,11,0.5) 0%, rgba(22,15,11,0.85) 100%)" }} />
         <div className="relative z-10 flex flex-col items-center justify-center px-6 py-20 text-center">
           <Reveal>
-            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.45em]" style={{ color: "#C9A84C" }}>Embroidery Technique</span>
+            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.45em]" style={{ color: "#AD9367" }}>Embroidery Technique</span>
             <h1 className="mt-4 font-serif text-5xl leading-tight text-white sm:text-6xl lg:text-7xl">Sequin Work</h1>
             <p className="mx-auto mt-6 max-w-[52ch] text-base font-medium leading-relaxed text-white/75 sm:text-lg">
               Thousands of hand-stitched sequins catching couture light with every movement - crafted by master karigars for luxury fashion houses worldwide.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Link to="/contact" className="border border-[#C9A84C] bg-[#C9A84C] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-[#120c09] transition hover:bg-transparent hover:text-white">Request a Sample</Link>
+              <Link to="/contact" className="border border-[#AD9367] bg-[#AD9367] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-[#120c09] transition hover:bg-transparent hover:text-white">Request a Sample</Link>
               <Link to="/" className="border border-white/30 px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-white/80 transition hover:border-white hover:text-white">← Back to Home</Link>
             </div>
           </Reveal>
@@ -100,7 +101,7 @@ function SequinPage() {
                     <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-all duration-500 group-hover:bg-black/30">
                       <span className="translate-y-4 text-[10px] font-bold uppercase tracking-[0.35em] text-white opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">View Full</span>
                     </div>
-                    <div className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-700 group-hover:w-full" style={{ backgroundColor: "#C9A84C" }} />
+                    <div className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-700 group-hover:w-full" style={{ backgroundColor: "#AD9367" }} />
                     </div>
                   </Lens>
                 </button>
@@ -116,14 +117,14 @@ function SequinPage() {
           <Reveal>
             <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.4em]" style={{ color: "#C9A84C" }}>The Technique</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.4em]" style={{ color: "#AD9367" }}>The Technique</span>
                 <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl">What makes our sequin work couture-grade.</h2>
               </div>
               <div className="space-y-5 text-[15px] font-medium leading-8 text-white/70">
                 <p>Each sequin is individually hand-stitched onto fabric - a painstaking process that ensures uniform coverage, texture depth, and long-term durability that machine application cannot replicate.</p>
                 <p>We work with flat, cupped, paillette and 3D sequins in metallic, matte and holographic finishes. Custom colour matching for specific house palettes is available on request.</p>
                 <p>Our sequin work is used on gowns, bridalwear, evening wear, headpieces, bags and standalone embroidered panels for global fashion brands.</p>
-                <Link to="/contact" className="mt-4 inline-block border border-[#C9A84C] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-[#C9A84C] transition hover:bg-[#C9A84C] hover:text-[#120c09]">Enquire About Sequin Work</Link>
+                <Link to="/contact" className="mt-4 inline-block border border-[#AD9367] px-8 py-4 text-[10px] font-bold uppercase tracking-[0.3em] text-[#AD9367] transition hover:bg-[#AD9367] hover:text-[#120c09]">Enquire About Sequin Work</Link>
               </div>
             </div>
           </Reveal>

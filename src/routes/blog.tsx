@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Feather } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -5,20 +6,14 @@ import { listPublishedPosts } from "@/lib/emdash-blog.server";
 
 export const Route = createFileRoute("/blog")({
   loader: () => listPublishedPosts({ data: { page: 1 } }),
-  head: () => ({
-    meta: [
-      { title: "The Journal | Zardosi Atelier" },
-      {
-        name: "description",
-        content:
-          "Stories of hand embroidery, couture craft, and the artisans behind every Zardosi Atelier creation.",
-      },
-      { property: "og:title", content: "The Journal | Zardosi Atelier" },
-      { property: "og:url", content: "https://www.zardosiatelier.com/blog" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://www.zardosiatelier.com/blog" }],
-  }),
+  head: () =>
+    pageHead({
+      title: "The Atelier Journal: Craft & Design Perspectives | Zardosi Atelier",
+      description:
+        "Perspectives on craftsmanship, design and the art of creating, from the Zardosi Atelier hand embroidery workrooms.",
+      path: "/blog",
+      crumbs: [{ name: "Journal", path: "/blog" }],
+    }),
   component: BlogIndexPage,
 });
 
@@ -36,14 +31,14 @@ function BlogIndexPage() {
 
   return (
     <SiteShell>
-      <main className="journal-page">
+      <div className="journal-page">
         <header className="journal-masthead">
           <div className="journal-masthead__thread" aria-hidden="true" />
           <div className="journal-shell journal-masthead__inner">
             <p className="journal-kicker">Notes from the atelier</p>
-            <h1>The Journal</h1>
+            <h1>The Atelier Journal</h1>
             <p className="journal-deck">
-              The craft, people, and precise handwork behind couture embroidery.
+              Perspectives on craftsmanship, design and the art of creating.
             </p>
           </div>
         </header>
@@ -134,7 +129,7 @@ function BlogIndexPage() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </SiteShell>
   );
 }

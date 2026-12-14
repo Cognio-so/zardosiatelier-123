@@ -104,6 +104,18 @@ function adminText(enquiry: StoredEnquiry, config: MailConfig) {
     "WhatsApp / Phone:",
     enquiry.whatsapp || "Not provided",
     "",
+    "Website:",
+    enquiry.website || "Not provided",
+    "",
+    "Application:",
+    enquiry.application || "Not provided",
+    "",
+    "Estimated Quantity:",
+    enquiry.quantity || "Not provided",
+    "",
+    "Timeline:",
+    enquiry.timeline || "Not provided",
+    "",
     "Design File:",
     enquiry.file?.fileName || "Not attached",
     "",
@@ -170,6 +182,18 @@ function adminHtml(enquiry: StoredEnquiry, config: MailConfig) {
           <td style="padding: 10px 0; color: #8a7662; font-weight: bold; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Submitted At</td>
           <td style="padding: 10px 0; color: #5a483a; font-size: 13px;">${formatTimestamp(enquiry.createdAt)}</td>
         </tr>
+        ${[
+          ["Website", enquiry.website],
+          ["Application", enquiry.application],
+          ["Quantity", enquiry.quantity],
+          ["Timeline", enquiry.timeline],
+        ]
+          .filter(([, value]) => value)
+          .map(
+            ([label, value]) =>
+              `<tr><td style="padding:10px 0;color:#8a7662;font-size:12px;font-weight:bold;text-transform:uppercase;">${label}</td><td style="padding:10px 0;">${escapeHtml(value!)}</td></tr>`,
+          )
+          .join("")}
       </table>
       
       <div style="background-color: #faf6f0; border-left: 3px solid #c9a84c; padding: 18px; border-radius: 2px; margin-bottom: 24px;">
